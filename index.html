@@ -19,6 +19,7 @@
 --bg:light-dark(#eef1f3,#14181c);--board:light-dark(#ffffff,#1d232a);--ink:light-dark(#16202a,#e8edf2);--mute:light-dark(#5b6873,#9aa6b1);
 --line:light-dark(#d5dbe0,#33404b);--blue:light-dark(#1554c4,#6ea0ff);--blueBg:light-dark(#e6eefc,#1d2c47);
 --green:light-dark(#137a3a,#5fd38a);--greenBg:light-dark(#e5f5ea,#183224);--red:light-dark(#c41f2e,#ff7a85)}
+:root{--onBlue:light-dark(#fff,#0b1530)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -44,12 +45,13 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .head .sp{flex:1}
 .top .inst{background:#137a3a;color:#fff;border-color:#137a3a;font-weight:700}
 .zoomrow{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 0 2px;border-top:1px solid var(--line)}
-.zoomrow label{font-weight:700;user-select:none;white-space:nowrap}.zoomrow button{user-select:none}.zoomrow input{flex:1;accent-color:var(--blue);padding:0;border:0}
+.zoomrow label{font-weight:700;user-select:none;white-space:nowrap}.zoomrow button{user-select:none}.zoomrow input{flex:1;min-width:90px;accent-color:var(--blue);padding:0;border:0}
 .zoomrow button{min-height:36px;padding:0 10px}.zoomrow b{min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
 @media print{html{zoom:1!important}}
+.thseg button{border:0;border-radius:0;min-height:36px;padding:0 12px}.thseg button[aria-pressed=true]{background:var(--blue);color:var(--onBlue);font-weight:700}
 .mini{min-height:32px;font-size:13px;padding:0 10px}
 .runcard{padding:10px 14px}.runcard .head{margin-bottom:6px}
-.runbtn{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700;font-size:17px;min-height:42px;padding:0 18px}
+.runbtn{background:var(--blue);color:var(--onBlue);border-color:var(--blue);font-weight:700;font-size:17px;min-height:42px;padding:0 18px}
 .runbtn.minus{background:var(--board);color:var(--blue);font-size:15px;min-height:42px}
 .eq{display:grid;grid-template-columns:24px minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.6fr) auto;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line)}
 .eq input:not([type=checkbox]){padding:4px 8px;font-size:15px;min-height:32px}
@@ -103,7 +105,7 @@ dialog h2{margin-bottom:10px}
 .sw button{width:40px;height:40px;padding:0;border-radius:50%;border:2px solid var(--line)}
 .sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .danger{color:var(--red);border-color:var(--red)}
-.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+.primary{background:var(--blue);color:var(--onBlue);border-color:var(--blue);font-weight:700}
 textarea{width:100%;min-height:120px;font:13px/1.3 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;background:var(--board);color:var(--ink);padding:6px}
 .hist{max-height:50vh;overflow:auto;font-size:14px}
 .hist div{border-bottom:1px solid var(--line);padding:6px 0}
@@ -141,7 +143,7 @@ textarea{width:100%;min-height:120px;font:13px/1.3 ui-monospace,monospace;border
 .checks label{display:flex;gap:8px;align-items:center;min-height:36px}
 .checks input{width:20px;height:20px;flex:none;accent-color:var(--blue)}
 .ops{width:100%;min-height:180px;font:16px/1.45 inherit;font-family:inherit}
-.mail{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--blue);color:#fff;border-radius:8px;min-height:44px;padding:0 18px;font-weight:700}
+.mail{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--blue);color:var(--onBlue);border-radius:8px;min-height:44px;padding:0 18px;font-weight:700}
 .subj{font-size:13px;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
 .sum input{padding:3px 6px;width:5.5em;text-align:right}
 .ckh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
@@ -304,6 +306,7 @@ textarea{width:100%;min-height:120px;font:13px/1.3 ui-monospace,monospace;border
 <dialog id="dlgMore"><h2>More</h2>
   <div class="row" style="justify-content:flex-start"><button id="showHist">Past days</button><button id="exp">Backup (copy)</button><button id="imp">Restore</button><button id="newjob" class="danger">New job…</button><a class="mail" href="help.html" target="_blank" rel="noopener" style="min-height:40px">Help</a></div>
   <div class="zoomrow"><label for="zoom">Screen size</label><button type="button" id="zDown" aria-label="Smaller">A−</button><input type="range" id="zoom" min="60" max="130" step="5" value="100"><button type="button" id="zUp" aria-label="Bigger">A+</button><b id="zVal">100%</b><button type="button" id="zReset" class="mini">Reset</button></div>
+  <div class="zoomrow"><label>Theme</label><div class="seg thseg" id="themeSeg"><button type="button" data-th="">Match PC</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
   <div id="moreBody" style="margin-top:10px"></div>
   <div class="row"><button id="mClose">Close</button></div>
 </dialog>
@@ -335,7 +338,10 @@ const fresh=()=>({equipment:[
 const WEEKLY0=['Drum chain tightness','Brake band tightness','PTO shafts greased','Oil / antifreeze levels checked in line truck and injector / accumulator','Packoff rubbers / brass changed','Full packoff rebuild'];
 const DAILY0=['Trailer clean','Line truck fueled up','Injector / accumulator fueled up'];
 let eqOpen=false;
-const ZKEY='whiteboard.zoom';
+const ZKEY='whiteboard.zoom',TKEY='whiteboard.theme';
+const setTheme=(t,save=true)=>{const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme;
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===(t||'')));if(save)try{localStorage.setItem(TKEY,t||'')}catch(e){}};
+try{setTheme(localStorage.getItem(TKEY)||'',false)}catch(e){}
 const setZoom=(z,save=true)=>{z=Math.min(130,Math.max(60,Math.round(z/5)*5));document.documentElement.style.zoom=z/100;
   const r=document.getElementById('zoom');if(r){r.value=z;document.getElementById('zVal').textContent=z+'%'}if(save)try{localStorage.setItem(ZKEY,z)}catch(e){}};
 try{setZoom(+localStorage.getItem(ZKEY)||100,false)}catch(e){}
@@ -475,6 +481,8 @@ $('copy').onclick=()=>copy(summary());
 
 /* more */
 $('more').onclick=()=>{$('moreBody').innerHTML='';$('dlgMore').showModal()};
+$('themeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.th)};
+try{setTheme(localStorage.getItem(TKEY)||'',false)}catch(e){}
 $('zoom').oninput=e=>setZoom(+e.target.value);
 $('zDown').onclick=()=>setZoom(+$('zoom').value-5);$('zUp').onclick=()=>setZoom(+$('zoom').value+5);$('zReset').onclick=()=>setZoom(100);
 try{setZoom(+localStorage.getItem(ZKEY)||100,false)}catch(e){}
