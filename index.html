@@ -44,6 +44,7 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
 .head .sp{flex:1}
 .top .inst{background:#137a3a;color:#fff;border-color:#137a3a;font-weight:700}
+#dlgMore{width:min(470px,94vw)}
 .zoomrow{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 0 2px;border-top:1px solid var(--line)}
 .zoomrow label{font-weight:700;user-select:none;white-space:nowrap}.zoomrow button{user-select:none}.zoomrow input{flex:1;min-width:90px;accent-color:var(--blue);padding:0;border:0}
 .zoomrow button{min-height:36px;padding:0 10px}.zoomrow b{min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
@@ -113,11 +114,21 @@ textarea{width:100%;min-height:120px;font:13px/1.3 ui-monospace,monospace;border
 .toast.on{opacity:1}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;border-radius:0}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-right:auto;align-self:stretch}
-.top{padding-bottom:0}.bar>*:not(.tabs){margin-bottom:6px}
-.top .tabs button{min-height:40px}
-.top .tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;color:var(--mute);flex:none;padding:0 12px}
-.top .tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+/* tabs: top strip by default, side column with html.tabs-side */
+.top{padding-bottom:6px}.brand{margin-right:auto}
+.side{position:sticky;top:var(--hh,52px);z-index:4;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--board);border-bottom:1px solid var(--line);padding:0 max(2vw,10px)}
+.side button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:0;background:none;border-bottom:3px solid transparent;color:var(--mute);font-size:15px}
+.side .ti{font-size:15px}
+.side button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+html.tabs-side body{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
+html.tabs-side header.top{grid-column:1/-1}
+html.tabs-side main{grid-column:2;width:100%}
+html.tabs-side .side{grid-column:1;grid-row:2;position:sticky;background:none;border:0;top:var(--hh,52px);display:flex;flex-direction:column;gap:4px;padding:12px 0 12px 8px;width:104px;max-height:calc(100vh - var(--hh,52px));overflow-y:auto}
+html.tabs-side .side button{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:6px 4px;border:1px solid transparent;border-radius:10px;font-size:13px;line-height:1.15;text-align:center}
+html.tabs-side .side .ti{font-size:20px;line-height:1}
+html.tabs-side .side button:hover{color:var(--blue);border-color:var(--line)}
+html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:var(--blue);font-weight:700;border-color:var(--blue)}
+@media(max-width:600px){html.tabs-side .side{width:66px;padding-left:4px}html.tabs-side .side button{font-size:11px;min-height:52px}html.tabs-side .side .ti{font-size:18px}.side button{padding:0 9px;font-size:14px}}
 .seg button[aria-pressed=true]{font-weight:700}
 .top .seg{border-width:2px}
 .top .seg button[data-shift=D]{background:light-dark(#fff8d6,#3a3210);color:light-dark(#6b5600,#f5d96b)}
@@ -181,11 +192,11 @@ textarea{width:100%;min-height:120px;font:13px/1.3 ui-monospace,monospace;border
   @page{size:letter;margin:12mm 13mm}
   body{background:#fff!important;color:#111!important}
   body>*:not(#printView){display:none!important}
-  #printView{display:block}
+  #printView{display:block;grid-column:1/-1}
+  body{display:block!important}
 }
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:1180px){.date{display:none}}
-@media(max-width:940px){.bar .tabs{order:9;flex-basis:100%;margin-right:0}.brand{margin-right:auto}}
 @media(max-width:600px){.lg,.ic{display:none}.top .seg{border-width:1px}.top .seg button{padding:0 7px}h1{font-size:18px}.bar{gap:6px}.top .seg button,.top .tools button{padding:0 8px}.tools{gap:4px}.total span{font-size:13px}.brand{margin-right:auto}.eq{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) auto}.eq [data-a=name]{grid-column:2/4}.eq .ser{grid-column:2/3;order:5}.eq .nt{grid-column:3/5;order:6}}
 </style>
 </head>
@@ -193,7 +204,6 @@ textarea{width:100%;min-height:120px;font:13px/1.3 ui-monospace,monospace;border
 <header class="top">
   <div class="bar">
     <div class="brand"><h1>White Board</h1><span class="date" id="date"></span></div>
-  <nav class="tabs" role="tablist"><button role="tab" data-tab="job" aria-selected="false">Job Info</button><button role="tab" data-tab="board" aria-selected="true">Board</button><button role="tab" data-tab="D" aria-selected="false">Days XO</button><button role="tab" data-tab="N" aria-selected="false">Nights XO</button></nav>
     <div class="seg" title="Current shift. New stages and runs get tagged with it."><button data-shift="D"><span class="ic">☀ </span>Days</button><button data-shift="N"><span class="ic">☾ </span>Nights</button></div>
     <div class="tools">
       <button id="installBtn" class="inst" hidden title="Install White Board on this PC">⬇<span class="lg"> Install</span></button>
@@ -203,6 +213,7 @@ textarea{width:100%;min-height:120px;font:13px/1.3 ui-monospace,monospace;border
     </div>
   </div>
 </header>
+<nav class="side" role="tablist" aria-orientation="vertical"><button role="tab" data-tab="job" aria-selected="false"><span class="ti">ⓘ</span>Job Info</button><button role="tab" data-tab="board" aria-selected="true"><span class="ti">▦</span>Board</button><button role="tab" data-tab="D" aria-selected="false"><span class="ti">☀</span>Days XO</button><button role="tab" data-tab="N" aria-selected="false"><span class="ti">☾</span>Nights XO</button></nav>
 
 <main id="pBoard">
   <section class="card runcard" aria-labelledby="h-runs">
@@ -306,6 +317,7 @@ textarea{width:100%;min-height:120px;font:13px/1.3 ui-monospace,monospace;border
 <dialog id="dlgMore"><h2>More</h2>
   <div class="row" style="justify-content:flex-start"><button id="showHist">Past days</button><button id="exp">Backup (copy)</button><button id="imp">Restore</button><button id="newjob" class="danger">New job…</button><a class="mail" href="help.html" target="_blank" rel="noopener" style="min-height:40px">Help</a></div>
   <div class="zoomrow"><label for="zoom">Screen size</label><button type="button" id="zDown" aria-label="Smaller">A−</button><input type="range" id="zoom" min="60" max="130" step="5" value="100"><button type="button" id="zUp" aria-label="Bigger">A+</button><b id="zVal">100%</b><button type="button" id="zReset" class="mini">Reset</button></div>
+  <div class="zoomrow"><label>Tabs</label><div class="seg thseg" id="tabSeg"><button type="button" data-tp="top">Top</button><button type="button" data-tp="side">Side</button></div></div>
   <div class="zoomrow"><label>Theme</label><div class="seg thseg" id="themeSeg"><button type="button" data-th="">Match PC</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
   <div id="moreBody" style="margin-top:10px"></div>
   <div class="row"><button id="mClose">Close</button></div>
@@ -338,7 +350,11 @@ const fresh=()=>({equipment:[
 const WEEKLY0=['Drum chain tightness','Brake band tightness','PTO shafts greased','Oil / antifreeze levels checked in line truck and injector / accumulator','Packoff rubbers / brass changed','Full packoff rebuild'];
 const DAILY0=['Trailer clean','Line truck fueled up','Injector / accumulator fueled up'];
 let eqOpen=false;
-const ZKEY='whiteboard.zoom',TKEY='whiteboard.theme';
+{const hd=document.querySelector('header.top');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');new ResizeObserver(setH).observe(hd);setH()}
+const ZKEY='whiteboard.zoom',TKEY='whiteboard.theme',PKEY='whiteboard.tabs';
+const setTabs=(t,save=true)=>{t=t==='side'?'side':'top';document.documentElement.classList.toggle('tabs-side',t==='side');
+  document.querySelectorAll('#tabSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tp===t));if(save)try{localStorage.setItem(PKEY,t)}catch(e){}};
+try{setTabs(localStorage.getItem(PKEY)||'top',false)}catch(e){}
 const setTheme=(t,save=true)=>{const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme;
   document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===(t||'')));if(save)try{localStorage.setItem(TKEY,t||'')}catch(e){}};
 try{setTheme(localStorage.getItem(TKEY)||'',false)}catch(e){}
@@ -481,6 +497,8 @@ $('copy').onclick=()=>copy(summary());
 
 /* more */
 $('more').onclick=()=>{$('moreBody').innerHTML='';$('dlgMore').showModal()};
+$('tabSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTabs(b.dataset.tp)};
+try{setTabs(localStorage.getItem(PKEY)||'top',false)}catch(e){}
 $('themeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.th)};
 try{setTheme(localStorage.getItem(TKEY)||'',false)}catch(e){}
 $('zoom').oninput=e=>setZoom(+e.target.value);
