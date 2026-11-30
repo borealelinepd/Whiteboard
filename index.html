@@ -64,6 +64,9 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .offeq summary:hover{color:var(--blue)}
 .eq .wide{grid-column:2/3}
 .eq .cnt{grid-column:5}
+/* empty S/N and notes stay hidden until the row is hovered or clicked into */
+.eq .ser:placeholder-shown,.eq .nt:placeholder-shown{opacity:0;transition:opacity .15s}
+.eq:hover .ser,.eq:hover .nt,.eq:focus-within .ser,.eq:focus-within .nt{opacity:1}
 .eq input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .cnt{display:flex;align-items:center;gap:4px}
 .cnt b{min-width:3ch;text-align:right;font-size:18px;font-variant-numeric:tabular-nums}
