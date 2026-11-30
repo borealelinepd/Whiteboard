@@ -66,6 +66,8 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .eq .cnt{grid-column:5}
 /* on the string: name + S/N + counter only */
 .eq:not(.off){grid-template-columns:22px minmax(0,150px) minmax(0,120px) auto 1fr}
+@media(max-width:600px){.eq{grid-template-columns:22px minmax(70px,1fr) minmax(0,80px) minmax(0,1fr) auto 0}.eq:not(.off){grid-template-columns:22px minmax(70px,1fr) minmax(0,90px) auto 0}
+.runcard h2{font-size:20px}.runcard .head{gap:6px}.runcard .runbtn{padding:0 10px;font-size:15px}.runcard .mini{padding:0 8px}}
 .eq:not(.off) .cnt{grid-column:4}
 .runcard .eq{padding:2px 0}.runcard .eq input:not([type=checkbox]){min-height:30px;padding:3px 8px}.runcard .cnt button{min-height:30px;width:32px}.runcard .eq .x{min-height:30px}
 .runcard .runbtn{min-height:38px}
@@ -206,7 +208,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
   body{display:block!important}
 }
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:600px){.lg,.ic,.date .dl{display:none}.date .ds{display:inline}.date{font-size:13px;padding:1px 6px}.top .seg{border-width:1px}.top .seg button{padding:0 7px}h1{font-size:18px}.bar{gap:6px}.top .seg button,.top .tools button{padding:0 8px}.tools{gap:4px}.total span{font-size:13px}.brand{margin-right:auto}.eq{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) auto}.eq .cnt{grid-column:4;grid-row:1}.eq [data-a=name]{grid-column:2/4}.eq .ser{grid-column:2/3;order:5}.eq .nt{grid-column:3/5;order:6}}
+@media(max-width:600px){.lg,.ic,.date .dl{display:none}.date .ds{display:inline}.date{font-size:13px;padding:1px 6px}.top .seg{border-width:1px}.top .seg button{padding:0 7px}h1{font-size:18px}.bar{gap:6px}.top .seg button,.top .tools button{padding:0 8px}.tools{gap:4px}.total span{font-size:13px}.brand{margin-right:auto}}
 </style>
 </head>
 <body>
