@@ -64,6 +64,11 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .offeq summary:hover{color:var(--blue)}
 .eq .wide{grid-column:2/3}
 .eq .cnt{grid-column:5}
+/* on the string: name + S/N + counter only */
+.eq:not(.off){grid-template-columns:22px minmax(0,150px) minmax(0,120px) auto 1fr}
+.eq:not(.off) .cnt{grid-column:4}
+.runcard .eq{padding:2px 0}.runcard .eq input:not([type=checkbox]){min-height:30px;padding:3px 8px}.runcard .cnt button{min-height:30px;width:32px}.runcard .eq .x{min-height:30px}
+.runcard .runbtn{min-height:38px}
 /* empty S/N and notes stay hidden until the row is hovered or clicked into */
 .eq .ser:placeholder-shown,.eq .nt:placeholder-shown{opacity:0;transition:opacity .15s}
 .eq:hover .ser,.eq:hover .nt,.eq:focus-within .ser,.eq:focus-within .nt{opacity:1}
@@ -407,7 +412,7 @@ function render(){
   const eqRow=e=>`<div class="eq ${e.on?'':'off'}" data-id="${e.id}">
     <input type="checkbox" data-a="on" ${e.on?'checked':''} aria-label="Count ${esc(e.name)} on +1 run">
     <input data-a="name" value="${esc(e.name)}" aria-label="Equipment name" ${e.ser?'':'class="wide"'}>
-    ${e.ser?`<input class="ser" data-a="serial" value="${esc(e.serial)}" placeholder="S/N" aria-label="Serial number"><input class="nt" data-a="note" value="${esc(e.note||'')}" placeholder="Additional notes" aria-label="Additional notes for ${esc(e.name)}">`:''}
+    ${e.ser?`<input class="ser" data-a="serial" value="${esc(e.serial)}" placeholder="S/N" aria-label="Serial number">${e.on?'':`<input class="nt" data-a="note" value="${esc(e.note||'')}" placeholder="Additional notes" aria-label="Additional notes for ${esc(e.name)}">`}`:''}
     <div class="cnt"><button data-a="dn" aria-label="One less">−</button><b>${e.count}</b><button data-a="up" aria-label="One more">+</button><button class="x" data-a="del" title="Remove" aria-label="Remove ${esc(e.name)}">✕</button></div></div>`;
   const onEq=S.equipment.filter(e=>e.on),offEq=S.equipment.filter(e=>!e.on);
   $('eqList').innerHTML=(onEq.map(eqRow).join('')||(S.equipment.length?'<p class="hint">Nothing checked. Open the list below to put items on the string.</p>':'<p class="hint">No equipment yet. Add what you want counted.</p>'))
