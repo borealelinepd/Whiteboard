@@ -35,7 +35,8 @@ input{border:1px solid var(--line);background:var(--board);border-radius:6px;pad
 .brand{display:flex;align-items:baseline;gap:8px}
 h1{white-space:nowrap}
 .top button{min-height:34px;font-size:14px;padding:0 10px}
-.date{color:var(--mute);font-size:13px;white-space:nowrap}
+.date .ds{display:none}
+.date{color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
 .total{display:flex;align-items:center;gap:6px;background:var(--greenBg);color:var(--green);border-radius:8px;padding:0 10px;min-height:34px;font-size:14px}
 .total b{font-size:22px;font-variant-numeric:tabular-nums}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
@@ -54,14 +55,15 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .runcard{padding:10px 14px}.runcard .head{margin-bottom:6px}
 .runbtn{background:var(--blue);color:var(--onBlue);border-color:var(--blue);font-weight:700;font-size:17px;min-height:42px;padding:0 18px}
 .runbtn.minus{background:var(--board);color:var(--blue);font-size:15px;min-height:42px}
-.eq{display:grid;grid-template-columns:24px minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.6fr) auto;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line)}
+.eq{display:grid;grid-template-columns:22px minmax(0,150px) minmax(0,120px) minmax(0,260px) auto 1fr;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line)}
 .eq input:not([type=checkbox]){padding:4px 8px;font-size:15px;min-height:32px}
 .eq .nt{font-size:14px}
 .eq.off{opacity:.6}
 .offeq{border-top:1px solid var(--line);margin-top:2px}
 .offeq summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0 2px;list-style-position:inside}
 .offeq summary:hover{color:var(--blue)}
-.eq .wide{grid-column:2/5}
+.eq .wide{grid-column:2/3}
+.eq .cnt{grid-column:5}
 .eq input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .cnt{display:flex;align-items:center;gap:4px}
 .cnt b{min-width:3ch;text-align:right;font-size:18px;font-variant-numeric:tabular-nums}
@@ -196,8 +198,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
   body{display:block!important}
 }
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:1180px){.date{display:none}}
-@media(max-width:600px){.lg,.ic{display:none}.top .seg{border-width:1px}.top .seg button{padding:0 7px}h1{font-size:18px}.bar{gap:6px}.top .seg button,.top .tools button{padding:0 8px}.tools{gap:4px}.total span{font-size:13px}.brand{margin-right:auto}.eq{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) auto}.eq [data-a=name]{grid-column:2/4}.eq .ser{grid-column:2/3;order:5}.eq .nt{grid-column:3/5;order:6}}
+@media(max-width:600px){.lg,.ic,.date .dl{display:none}.date .ds{display:inline}.date{font-size:13px;padding:1px 6px}.top .seg{border-width:1px}.top .seg button{padding:0 7px}h1{font-size:18px}.bar{gap:6px}.top .seg button,.top .tools button{padding:0 8px}.tools{gap:4px}.total span{font-size:13px}.brand{margin-right:auto}.eq{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) auto}.eq .cnt{grid-column:4;grid-row:1}.eq [data-a=name]{grid-column:2/4}.eq .ser{grid-column:2/3;order:5}.eq .nt{grid-column:3/5;order:6}}
 </style>
 </head>
 <body>
@@ -337,6 +338,8 @@ const COLORS=[['','None'],['#fff59d','Yellow'],['#ffcc80','Orange'],['#ef9a9a','
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+const dateHtml=()=>{const d=new Date();return `<span class="dl">${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</span><span class="ds">${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span>`};
+const shortDate=()=>new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const today=()=>new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 
 const fresh=()=>({equipment:[
@@ -397,7 +400,7 @@ const done=w=>{const n=w.stages.map(s=>base(s.num)).filter(x=>!isNaN(x));return 
 const nextNum=w=>String(done(w)+1);
 
 function render(){
-  $('date').textContent=today();
+  $('date').innerHTML=dateHtml();
   const eqRow=e=>`<div class="eq ${e.on?'':'off'}" data-id="${e.id}">
     <input type="checkbox" data-a="on" ${e.on?'checked':''} aria-label="Count ${esc(e.name)} on +1 run">
     <input data-a="name" value="${esc(e.name)}" aria-label="Equipment name" ${e.ser?'':'class="wide"'}>
@@ -658,7 +661,7 @@ fillNotes();
 try{const t=localStorage.getItem(KEY+'.tab');if(t==='D'||t==='N'||t==='job')document.querySelector('[data-tab='+t+']').click()}catch(e){}
 
 render();
-setInterval(()=>$('date').textContent=today(),60000);
+setInterval(()=>$('date').innerHTML=dateHtml(),60000);
 }
 </script>
 <script>
