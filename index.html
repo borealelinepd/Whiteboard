@@ -85,8 +85,8 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .step{display:flex;align-items:center;gap:4px}
 .step b{min-width:2.5ch;text-align:center;font-size:20px}
 .step button{width:40px;padding:0;font-size:20px}
-.grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
-.well{border:2px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;scroll-snap-align:start;background:var(--board)}
+.grid{display:grid;grid-auto-flow:column;grid-auto-columns:104px;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.well{border:2px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;scroll-snap-align:start;background:var(--board)}
 .well .nm{font-weight:700;border-color:transparent;background:var(--blueBg);color:var(--blue)}
 .wtop{display:flex;gap:6px;align-items:center}
 .well[style] {border-color:var(--wc)}
@@ -105,7 +105,11 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .stg .note{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stg[data-c]{border-width:2px}
 .add{border:2px dashed var(--green);color:var(--green);font-weight:700;background:var(--greenBg)}
-.wfoot{font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
+.wfoot{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}.wfoot .wdone{flex-basis:100%;text-align:right}
+.well .nm{display:block;width:100%;min-height:34px;padding:4px 8px;border-radius:6px;text-align:left;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:transparent;background:var(--blueBg);color:var(--blue)}
+.well .zero{gap:3px;font-size:12px}.well .zero input{flex:1;min-width:0;width:auto;padding:3px 5px;font-size:15px}
+.stg{padding:3px 6px !important;gap:4px !important;min-height:32px !important}.stg .n{font-size:16px !important}
+.well .add{min-height:34px;padding:0 6px}
 .sum{width:100%;border-collapse:collapse;font-size:15px}
 .sum td,.sum th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .sum td.r,.sum th.r{text-align:right;font-variant-numeric:tabular-nums}
@@ -230,7 +234,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
   <section class="card runcard" aria-labelledby="h-runs">
     <div class="head">
       <h2 id="h-runs" title="Checked items are on the string and get counted by +1 run. Unchecked items fold into Not on the string and keep their counts.">Run counter</h2>
-      <button class="mini" id="addEq" title="Add equipment">+ Add</button><button class="mini" id="techBtn" title="Email run counter to Tech">Email Tech</button><span class="sp"></span>
+      <button class="mini" id="addEq" title="Add equipment">+ Add</button><button class="mini" id="techBtn" title="Email run counter to Tech">Email Tech</button>
       <button class="runbtn minus" id="runDown" title="Take one run off every checked item">−1 run</button>
       <button class="runbtn" id="runUp" title="Add one run to every checked item">+1 run</button>
     </div>
@@ -314,7 +318,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
   <label class="lbl" for="tTo" style="margin-top:10px">Tech emails</label><input id="tTo" type="text" inputmode="email" placeholder="Separate addresses with ; or ,">
   <pre id="tPrev" style="white-space:pre-wrap;font:13px/1.4 ui-monospace,monospace;background:var(--bg);border-radius:6px;padding:8px;margin:10px 0 0;max-height:30vh;overflow:auto"></pre>
   <div class="row"><button id="tClose">Close</button><button id="tCopy">Copy</button><a class="mail" id="tMail" href="#">Email</a></div></dialog>
-<dialog id="dlgWell"><h2 id="wcTitle">Well colour</h2><div class="wsw" id="wcSw"></div><div class="row"><button id="wcClose">Close</button></div></dialog>
+<dialog id="dlgWell"><h2>Well</h2><label class="lbl" for="wcName">Name</label><input id="wcName" autocomplete="off"><div class="lbl" style="margin-top:10px">Colour</div><div class="wsw" id="wcSw"></div><div class="row"><button class="primary" id="wcClose">Done</button></div></dialog>
 <dialog id="dlgInst"><h2>Install White Board</h2>
   <p>Put White Board on this PC so it opens in its own window from the desktop and taskbar, and works without internet.</p>
   <ol style="padding-left:20px;margin:0">
@@ -421,11 +425,11 @@ function render(){
     +(offEq.length?`<details class="offeq" ${eqOpen?'open':''}><summary>Not on the string (${offEq.length})</summary>${offEq.map(eqRow).join('')}</details>`:'');
   $('wCount').textContent=S.wells.length;
   $('grid').innerHTML=S.wells.map((w,i)=>`<div class="well" data-w="${i}" ${wStyle(w)}>
-    <div class="wtop"><input class="nm" data-a="wname" value="${esc(w.name)}" aria-label="Well name"><button class="wdot" data-a="wcol" title="Well colour" aria-label="Colour for ${esc(w.name)}"></button></div>
-    <label class="lbl">Zero @<input data-a="zero" value="${esc(w.zero)}" inputmode="decimal" aria-label="Zero at, ${esc(w.name)}"></label>
+    <button class="nm" data-a="wcol" title="Change name or colour">${esc(w.name)}</button>
+    <label class="lbl zero">Zero @<input data-a="zero" maxlength="6" value="${esc(w.zero)}" inputmode="decimal" aria-label="Zero at, ${esc(w.name)}"></label>
     <div class="stages">${w.stages.map((s,j)=>`<button class="stg" data-s="${j}" ${s.color?`data-c style="background:${s.color};border-color:${s.color};color:#16202a"`:''}><span class="n">${esc(s.num)}</span>${s.note?`<span class="note" ${s.color?'style="color:#333"':''}>${esc(s.note)}</span>`:''}${s.shift?`<span class="sh">${s.shift}</span>`:''}</button>`).join('')}</div>
-    <button class="add" data-a="addS">+ Stage ${esc(nextNum(w))}</button>
-    <div class="wfoot"><span>D ${cnt(w.stages.filter(s=>s.shift==='D'))} · N ${cnt(w.stages.filter(s=>s.shift==='N'))}</span><b>${cnt(w.stages)}${w.total?' · '+done(w)+'/'+esc(w.total):''}</b></div></div>`).join('');
+    <button class="add" data-a="addS" title="Add stage ${esc(nextNum(w))}">+ ${esc(nextNum(w))}</button>
+    <div class="wfoot"><span>D ${cnt(w.stages.filter(s=>s.shift==='D'))} · N ${cnt(w.stages.filter(s=>s.shift==='N'))}</span><b title="Stages today">${cnt(w.stages)}</b>${w.total?`<span class="wdone" title="Completed / total stages">${done(w)}/${esc(w.total)}</span>`:''}</div></div>`).join('');
   const tot=S.wells.reduce((a,w)=>a+cnt(w.stages),0);
   $('sumTotal').textContent=tot;
   $('sumBody').innerHTML=S.wells.map(w=>`<tr><td>${wChip(w)}</td><td>${w.stages.map(s=>esc(s.num)+(s.note?` <small>(${esc(s.note)})</small>`:'')).join(', ')||'—'}</td><td class="r">${cnt(w.stages.filter(s=>s.shift==='D'))}</td><td class="r">${cnt(w.stages.filter(s=>s.shift==='N'))}</td><td class="r">${cnt(w.stages)}</td></tr>`).join('');
@@ -467,10 +471,13 @@ $('grid').addEventListener('change',ev=>{const t=ev.target,w=S.wells[t.closest('
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const wi=+b.closest('.well').dataset.w,w=S.wells[wi];
   if(b.dataset.a==='addS'){const n=nextNum(w);change(()=>{const id=uid();w.stages.push({id,num:n,color:'',note:'',shift:S.shift});shD(S.shift).log.push({sid:id,w:w.id,num:n,note:''})});toast(w.name+': stage '+n+' added')}
   if(b.dataset.s!=null)openStage(wi,+b.dataset.s);
-  if(b.dataset.a==='wcol'){wcCur=wi;$('wcTitle').textContent=w.name+' colour';$('wcSw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===(w.color||'')));$('dlgWell').showModal()}});
+  if(b.dataset.a==='wcol'){wcCur=wi;$('wcName').value=w.name;$('wcSw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===(w.color||'')));$('dlgWell').showModal()}});
 let wcCur=0;
 $('wcSw').innerHTML=WCOLORS.map(([c,n,t])=>`<button type="button" data-c="${c}" style="background:${c||'var(--board)'};color:${c?t:'inherit'}">${n}</button>`).join('');
-$('wcSw').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;change(()=>S.wells[wcCur].color=b.dataset.c);$('dlgWell').close()};
+$('wcSw').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;change(()=>S.wells[wcCur].color=b.dataset.c);$('wcSw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+const wcSaveName=()=>{const w=S.wells[wcCur],v=$('wcName').value.trim();if(w&&v&&v!==w.name)change(()=>w.name=v)};
+$('wcName').addEventListener('change',wcSaveName);$('wcName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wcSaveName();$('dlgWell').close()}});
+$('dlgWell').addEventListener('close',wcSaveName);
 $('wcClose').onclick=()=>$('dlgWell').close();
 
 /* stage editor */
