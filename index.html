@@ -36,6 +36,10 @@ input{border:1px solid var(--line);background:var(--board);border-radius:6px;pad
 h1{white-space:nowrap}
 .top button{min-height:34px;font-size:14px;padding:0 10px}
 .date .ds{display:none}
+@media(max-width:900px){.date .dl{display:none}.date .ds{display:inline}}
+@media(max-width:820px){.top .lg{display:none}}
+@media(max-width:640px){.brand h1{display:none}}
+.date .clk{margin-left:8px;padding-left:8px;border-left:1px solid var(--line);font-variant-numeric:tabular-nums}.date .clk small{font-size:11px;margin-left:3px;font-weight:700;color:var(--blue)}
 .date{color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
 .total{display:flex;align-items:center;gap:6px;background:var(--greenBg);color:var(--green);border-radius:8px;padding:0 10px;min-height:34px;font-size:14px}
 .total b{font-size:22px;font-variant-numeric:tabular-nums}
@@ -352,7 +356,7 @@ const COLORS=[['','None'],['#fff59d','Yellow'],['#ffcc80','Orange'],['#ef9a9a','
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const dateHtml=()=>{const d=new Date();return `<span class="dl">${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</span><span class="ds">${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span>`};
+const dateHtml=()=>{const d=new Date();return `<span class="dl">${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</span><span class="ds">${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span><span class="clk">${((d.getHours()+11)%12)+1}:${String(d.getMinutes()).padStart(2,'0')}<small>${d.getHours()<12?'AM':'PM'}</small></span>`};
 const shortDate=()=>new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const today=()=>new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 
@@ -679,7 +683,7 @@ fillNotes();
 try{const t=localStorage.getItem(KEY+'.tab');if(t==='D'||t==='N'||t==='job')document.querySelector('[data-tab='+t+']').click()}catch(e){}
 
 render();
-setInterval(()=>$('date').innerHTML=dateHtml(),60000);
+setInterval(()=>$('date').innerHTML=dateHtml(),10000);
 }
 </script>
 <script>
