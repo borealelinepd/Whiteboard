@@ -674,11 +674,12 @@ async function makePdf(){
   put(x+`trailer<</Size ${total+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
   const out=new Uint8Array(len);let o=0;for(const b of parts){out.set(b,o);o+=b.length}return out}
 const pdfName=()=>(subject()+' '+SH[VS]+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
-$('nPdfMail').onclick=async()=>{const b=$('nPdfMail');b.disabled=true;b.textContent='Making PDF…';
+$('nPdfMail').onclick=async()=>{const b=$('nPdfMail');const subj=subject();let copied=false;try{await navigator.clipboard.writeText(subj);copied=true}catch(e){}
+  b.disabled=true;b.textContent='Making PDF…';
   try{const bytes=await makePdf();const file=new File([bytes],pdfName(),{type:'application/pdf'});
-    const body='XO notes for '+SH[VS]+' are attached.';
+    const body=subj;
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:subject(),text:body});toast('Shared');return}catch(e){if(e.name==='AbortError')return}}
+      try{await navigator.share({files:[file],title:subj,text:body});toast(copied?'Subject copied: paste it into the subject line (Ctrl+V)':'Shared');return}catch(e){if(e.name==='AbortError')return}}
     const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     setTimeout(()=>{location.href='mailto:'+toList(N(S).to)+'?subject='+encodeURIComponent(subject())+'&body='+encodeURIComponent(body)},600);
     toast('PDF saved to Downloads. Drag it into the email.');
