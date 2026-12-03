@@ -343,6 +343,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 <dialog id="dlgMore"><h2>More</h2>
   <div class="row" style="justify-content:flex-start"><button id="showHist">Past days</button><button id="exp">Backup (copy)</button><button id="imp">Restore</button><button id="newjob" class="danger">New job…</button><a class="mail" href="help.html" target="_blank" rel="noopener" style="min-height:40px">Help</a></div>
   <div class="zoomrow"><label for="zoom">Screen size</label><button type="button" id="zDown" aria-label="Smaller">A−</button><input type="range" id="zoom" min="60" max="130" step="5" value="100"><button type="button" id="zUp" aria-label="Bigger">A+</button><b id="zVal">100%</b><button type="button" id="zReset" class="mini">Reset</button></div>
+  <div class="zoomrow"><label>Email PDF</label><div class="seg thseg" id="mailSeg"><button type="button" data-mm="share">Share box</button><button type="button" data-mm="app">Email app</button></div></div>
   <div class="zoomrow"><label>Tabs</label><div class="seg thseg" id="tabSeg"><button type="button" data-tp="top">Top</button><button type="button" data-tp="side">Side</button></div></div>
   <div class="zoomrow"><label>Theme</label><div class="seg thseg" id="themeSeg"><button type="button" data-th="">Match PC</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
   <div id="moreBody" style="margin-top:10px"></div>
@@ -383,6 +384,9 @@ const isRebuild=e=>/^(cable ?head|pack ?off)$/i.test((e.name||'').trim());
 const lifeCls=e=>!isRebuild(e)?'':e.count>=50?'life-red':e.count>=40?'life-yel':'';
 const lifeTip=e=>!isRebuild(e)?'':e.count>=50?'Due for redo (50 runs)':e.count>=40?'Getting close: redo at 50 runs':'';
 {const hd=document.querySelector('header.top');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');new ResizeObserver(setH).observe(hd);setH()}
+const MKEY='whiteboard.mailmode';
+const mailMode=()=>{try{return localStorage.getItem(MKEY)||'share'}catch(e){return 'share'}};
+const paintMail=()=>document.querySelectorAll('#mailSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===mailMode()));
 const ZKEY='whiteboard.zoom',TKEY='whiteboard.theme',PKEY='whiteboard.tabs';
 const setTabs=(t,save=true)=>{t=t==='side'?'side':'top';document.documentElement.classList.toggle('tabs-side',t==='side');
   document.querySelectorAll('#tabSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tp===t));if(save)try{localStorage.setItem(PKEY,t)}catch(e){}};
@@ -417,7 +421,7 @@ let undo=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>50)undo.shift()};
 const change=fn=>{snap();fn();save();render()};
-let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
+let tt;const toast=(m,ms=1600)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)};
 
 const ask=(title,text,yes='OK')=>new Promise(r=>{const d=$('dlgAsk');$('aTitle').textContent=title;$('aText').textContent=text;$('aYes').textContent=yes;
   const done=v=>{d.close();$('aYes').onclick=$('aNo').onclick=null;r(v)};$('aYes').onclick=()=>done(true);$('aNo').onclick=()=>done(false);d.showModal()});
@@ -534,6 +538,7 @@ $('copy').onclick=()=>copy(summary());
 
 /* more */
 $('more').onclick=()=>{$('moreBody').innerHTML='';$('dlgMore').showModal()};
+$('mailSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem(MKEY,b.dataset.mm)}catch(x){}paintMail()};paintMail();
 $('tabSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTabs(b.dataset.tp)};
 try{setTabs(localStorage.getItem(PKEY)||'top',false)}catch(e){}
 $('themeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.th)};
@@ -678,11 +683,11 @@ $('nPdfMail').onclick=async()=>{const b=$('nPdfMail');const subj=subject();let c
   b.disabled=true;b.textContent='Making PDF…';
   try{const bytes=await makePdf();const file=new File([bytes],pdfName(),{type:'application/pdf'});
     const body=subj;
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
+    if(mailMode()==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:subj,text:body});toast(copied?'Subject copied: paste it into the subject line (Ctrl+V)':'Shared');return}catch(e){if(e.name==='AbortError')return}}
     const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     setTimeout(()=>{location.href='mailto:'+toList(N(S).to)+'?subject='+encodeURIComponent(subject())+'&body='+encodeURIComponent(body)},600);
-    toast('PDF saved to Downloads. Drag it into the email.');
+    toast('PDF saved to Downloads ('+file.name+'). Drag it into the email.',7000);
   }catch(e){toast('Couldn\'t make the PDF. Use Print / Save PDF instead.')}
   finally{b.disabled=false;b.textContent='Email PDF'}};
 $('nPrint').onclick=()=>{buildPrint();const t=document.title;document.title=subject();const img=$('printView').querySelector('img');
