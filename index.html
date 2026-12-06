@@ -190,6 +190,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 .mail{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--blue);color:var(--onBlue);border-radius:8px;min-height:44px;padding:0 18px;font-weight:700}
 .subj{font-size:13px;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
 .sum input{padding:3px 6px;width:5.5em;text-align:right}
+.sum input.shstg{width:100%;text-align:left}
 .ckh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .ed{min-height:32px;font-size:13px;padding:0 10px}
 .ed[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -299,7 +300,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
     <label class="lbl" style="margin-bottom:10px">Crew <input data-n="crew" data-ps style="max-width:320px" aria-label="Crew on this shift"></label>
     <table class="sum"><thead><tr><th>Well</th><th>This shift</th><th class="r">Total stages</th><th class="r">Completed</th><th class="r">Remaining</th></tr></thead><tbody id="nWells"></tbody></table>
     <div class="shiftbar" style="margin:10px 0 0"><span class="pill">Stages<b id="nStages">0</b></span><span class="pill runpill">Runs<button id="runMoveDn" class="rm" aria-label="Move one run out of this shift">−</button><b id="nRuns">0</b><button id="runMoveUp" class="rm" aria-label="Move one run into this shift">+</button></span><span class="pill rempill" id="nRemBox">Total remaining<b id="nRem">0</b></span></div>
-    <p class="hint">Completed is the highest stage number done on that well. Remaining is total stages minus completed. Total stages is kept with the well.</p>
+    <p class="hint">This shift fills in from the Board, but you can edit it — type the stage numbers that belong here (comma-separated) and the others move to the other shift. Handy if a crew change didn't get selected in time. Completed is the highest stage number done on that well. Remaining is total stages minus completed. Total stages is kept with the well.</p>
   </section>
   <section class="card">
     <div class="head"><h2>Checks</h2></div>
@@ -435,6 +436,11 @@ const migrateLog=()=>{['D','N'].forEach(k=>{const d=shD(k);if(!d.log){d.log=[];S
   if(d.runs==null)d.runs=(S.runs||[]).filter(r=>r===k).length})};
 migrateLog();
 const logEntry=sid=>{for(const k of ['D','N']){const e=shD(k).log.find(x=>x.sid===sid);if(e)return[k,e]}return[]};
+const moveStageShift=(s,wellId,newSh)=>{if(s.shift===newSh)return;const[k,e]=logEntry(s.id);const oldK=k||s.shift;
+  if(e)shD(k).log=shD(k).log.filter(y=>y!==e);
+  shD(newSh).log.push({sid:s.id,w:wellId,num:s.num,note:s.note});
+  s.shift=newSh;
+  if(s.autoEq&&s.autoEq.length){if(shD(oldK).runs>0)shD(oldK).runs--;shD(newSh).runs++}};
 if(!S.shift){const h=new Date().getHours();S.shift=h>=6&&h<18?'D':'N'}
 S.equipment.forEach(e=>{if(e.ser===undefined)e.ser=!/^(cable ?head|pack ?off)$/i.test(e.name.trim())});
 let undo=[];
@@ -540,9 +546,8 @@ let pickSh='D';const paintSh=()=>$('sShift').querySelectorAll('button').forEach(
 $('sShift').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;pickSh=b.dataset.ss;paintSh()};
 $('fStage').onsubmit=ev=>{ev.preventDefault();const[wi,si]=cur;const s=S.wells[wi].stages[si];
   const moved=pickSh!==s.shift;
-  change(()=>{s.num=$('sNum').value.trim()||s.num;s.note=$('sNote').value.trim();s.color=pick;const[k,e]=logEntry(s.id);if(e){e.num=s.num;e.note=s.note}
-    if(moved){const oldK=s.shift;if(e)shD(k).log=shD(k).log.filter(y=>y!==e);shD(pickSh).log.push({sid:s.id,w:S.wells[wi].id,num:s.num,note:s.note});s.shift=pickSh;
-      if(s.autoEq&&s.autoEq.length){if(shD(oldK).runs>0)shD(oldK).runs--;shD(pickSh).runs++}}});
+  change(()=>{s.num=$('sNum').value.trim()||s.num;s.note=$('sNote').value.trim();s.color=pick;const[,e]=logEntry(s.id);if(e){e.num=s.num;e.note=s.note}
+    if(moved)moveStageShift(s,S.wells[wi].id,pickSh);});
   $('dlgStage').close();if(moved)toast('Stage '+s.num+' moved to '+SH[pickSh])};
 $('sCancel').onclick=()=>$('dlgStage').close();
 $('sDel').onclick=()=>{const[wi,si]=cur;change(()=>{const[x]=S.wells[wi].stages.splice(si,1);const[k,e]=logEntry(x.id);if(e)shD(k).log=shD(k).log.filter(y=>y!==e);
@@ -631,7 +636,16 @@ $('pNotes').addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.lt){S.lists[t.dataset.lt][+t.dataset.i].t=t.value;save();renderNotes()}
   if(t.dataset.at){S.lists[t.dataset.at][+t.dataset.i].active=t.checked;save();renderChecks()}
   if(t.dataset.wt!=null){S.wells[t.dataset.wt].total=t.value.trim();save();renderNotes()}});
-$('pNotes').addEventListener('change',ev=>{if(ev.target.dataset.wt!=null)render()});
+$('pNotes').addEventListener('change',ev=>{const t=ev.target;
+  if(t.dataset.wt!=null)render();
+  if(t.dataset.ws!=null){const w=S.wells[+t.dataset.ws];
+    const typed=t.value.split(',').map(x=>x.trim()).filter(Boolean);
+    const matched=[],unmatched=[];
+    typed.forEach(n=>{const s=w.stages.find(x=>String(x.num).trim()===n);if(s)matched.push(s);else unmatched.push(n)});
+    change(()=>{shiftStages(w).slice().forEach(e=>{if(!matched.some(s=>s.id===e.sid)){const s=w.stages.find(x=>x.id===e.sid);if(s)moveStageShift(s,w.id,otherShift(VS))}});
+      matched.forEach(s=>{if(s.shift!==VS)moveStageShift(s,w.id,VS)})});
+    if(unmatched.length)toast('No stage numbered '+unmatched.join(', ')+' on '+w.name);
+  }});
 const bullets=t=>(t||'').split('\n').map(l=>l.replace(/^\s*[•\-*]\s*/,'').trim()).filter(Boolean).map(l=>'• '+l);
 const opsEl=document.querySelector('.ops');
 const setOps=(v,pos)=>{opsEl.value=v;opsEl.setSelectionRange(pos,pos);SD().ops=v;save();renderNotes()};
@@ -663,8 +677,8 @@ function renderNotes(){const tb=$('nWells');if(!tb)return;
   $('nStages').textContent=S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0);
   $('nRuns').textContent=SD().runs;{const t=remTot();$('nRem').textContent=t;$('nRemBox').hidden=t===''}
   $('runMoveDn').title='Move one run from '+SH[VS]+' to '+SH[otherShift(VS)];$('runMoveUp').title='Move one run from '+SH[otherShift(VS)]+' to '+SH[VS];
-  const f=document.activeElement&&document.activeElement.dataset.wt;
-  if(f==null)tb.innerHTML=S.wells.map((w,i)=>{const st=shiftStages(w);return`<tr><td>${wChip(w)}</td><td>${st.length?st.map(s=>esc(s.num)).join(', '):'—'}</td><td class="r"><input data-wt="${i}" value="${esc(w.total||'')}" inputmode="numeric" aria-label="Total stages ${esc(w.name)}"></td><td class="r">${done(w)}</td><td class="r"><b>${rem(w)}</b></td></tr>`}).join('');
+  const af=document.activeElement,skip=af&&(af.dataset.wt!=null||af.dataset.ws!=null);
+  if(!skip)tb.innerHTML=S.wells.map((w,i)=>{const st=shiftStages(w);return`<tr><td>${wChip(w)}</td><td><input class="shstg" data-ws="${i}" value="${esc(st.map(s=>s.num).join(', '))}" placeholder="—" aria-label="This shift stages, ${esc(w.name)}"></td><td class="r"><input data-wt="${i}" value="${esc(w.total||'')}" inputmode="numeric" aria-label="Total stages ${esc(w.name)}"></td><td class="r">${done(w)}</td><td class="r"><b>${rem(w)}</b></td></tr>`}).join('');
   const sub=subject();$('subj').textContent='Subject: '+sub;
   let body=notesText();if(body.length>1800)body=body.slice(0,1800)+'\n...(trimmed - use Copy notes for the full text)';
   $('mail').href='mailto:'+toList(N(S).to)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
