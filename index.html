@@ -26,8 +26,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Atkinson Hype
 h1,h2{font-family:Kalam,"Comic Sans MS",cursive;font-weight:700;margin:0;line-height:1.05}
 h1{font-size:22px;color:var(--blue)}h2{font-size:22px}
 button,input,select{font:inherit;color:inherit}
+label>input,label>select,label>textarea{color:var(--ink)}
 button{cursor:pointer;border:1px solid var(--line);background:var(--board);border-radius:8px;min-height:40px;padding:0 12px}
 button:hover{border-color:var(--blue)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled:hover{border-color:var(--line)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input{border:1px solid var(--line);background:var(--board);border-radius:6px;padding:6px 8px;font-size:16px;width:100%}
 .top{position:sticky;top:0;z-index:5;background:var(--board);border-bottom:1px solid var(--line);padding:6px max(2vw,10px) 0}
@@ -61,7 +64,7 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .runbtn.minus{background:var(--board);color:var(--blue);font-size:15px;min-height:42px}
 .eq{display:grid;grid-template-columns:22px minmax(0,150px) minmax(0,120px) minmax(0,260px) auto 1fr;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line)}
 .eq input:not([type=checkbox]){padding:4px 8px;font-size:15px;min-height:32px}
-.eq .nt{font-size:14px}
+.eq .nt{font-size:14px;font-family:inherit;resize:none;overflow:hidden;display:block;min-height:32px;line-height:1.3}
 .eq.off{opacity:.6}
 .offeq{border-top:1px solid var(--line);margin-top:2px}
 .offeq summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0 2px;list-style-position:inside}
@@ -175,6 +178,9 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 .rempill{margin-left:auto;background:var(--greenBg);color:var(--green)}
 .pill{background:var(--blueBg);color:var(--blue);border-radius:10px;padding:6px 12px;font-size:14px}
 .pill b{font-size:22px;margin-left:4px;font-variant-numeric:tabular-nums}
+.runpill{display:inline-flex;align-items:center;gap:2px}
+.runpill b{margin:0 2px}
+.rm{width:24px;min-height:24px;padding:0;font-size:15px;line-height:1;border:1px solid var(--blue);background:var(--board);color:var(--blue);border-radius:6px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .form label{font-size:13px;color:var(--mute);display:grid;gap:3px}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px}
@@ -189,6 +195,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 .ed[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .erow{display:flex;gap:6px;align-items:center;grid-column:1/-1}
 .checks .erow input{width:auto;height:auto;flex:1;max-width:520px}
+.checks .erow input[type=checkbox]{width:20px;height:20px;flex:none;max-width:none}
 .addt{grid-column:1/-1;justify-self:start;border:2px dashed var(--line)}
 .je{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,10em) 32px;gap:8px;align-items:end;padding:6px 0;border-top:1px solid var(--line)}
 .je label{font-size:13px;color:var(--mute);display:grid;gap:3px}
@@ -230,7 +237,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 <header class="top">
   <div class="bar">
     <div class="brand"><h1>White Board</h1><span class="date" id="date"></span></div>
-    <div class="seg" title="Current shift. New stages and runs get tagged with it."><button data-shift="D"><span class="ic">☀ </span>Days</button><button data-shift="N"><span class="ic">☾ </span>Nights</button></div>
+    <div class="seg" id="shiftSeg" title="Current shift. New stages and runs get tagged with it."><button data-shift="D"><span class="ic">☀ </span>Days</button><button data-shift="N"><span class="ic">☾ </span>Nights</button></div>
     <div class="tools">
       <button id="installBtn" class="inst" hidden title="Install White Board on this PC">⬇<span class="lg"> Install</span></button>
       <button id="undo" title="Undo last change (Ctrl+Z)" aria-label="Undo">↶<span class="lg"> Undo</span></button>
@@ -244,7 +251,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 <main id="pBoard">
   <section class="card runcard" aria-labelledby="h-runs">
     <div class="head">
-      <h2 id="h-runs" title="Checked items are on the string and get counted by +1 run. Unchecked items fold into Not on the string and keep their counts.">Run counter</h2>
+      <h2 id="h-runs" title="Checked items are on the string and get counted by +1 run. Unchecked items fold into Not on the string and keep their counts. Adding a stage also counts +1 run; deleting that stage undoes it.">Run counter</h2>
       <button class="mini" id="addEq" title="Add equipment">+ Add</button><button class="mini" id="techBtn" title="Email run counter to Tech">Email Tech</button>
       <button class="runbtn minus" id="runDown" title="Take one run off every checked item">−1 run</button>
       <button class="runbtn" id="runUp" title="Add one run to every checked item">+1 run</button>
@@ -259,7 +266,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
       <div class="step"><button id="wDown" aria-label="Fewer wells">−</button><b id="wCount">0</b><button id="wUp" aria-label="More wells">+</button></div>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="hint">Tap a stage to change its number, colour it, or add a note. Stage numbers carry on from the last one, even after New day.</p>
+    <p class="hint">Tap a stage to change its number, colour it, or add a note. Stage numbers carry on from the last one, even after New day. Adding a stage counts +1 run on checked equipment; deleting it reverses that run.</p>
   </section>
 
   <section class="card" aria-labelledby="h-sum">
@@ -291,14 +298,14 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
     <div class="head"><h2 id="nTitle">This shift</h2><span class="sp"></span><span class="lbl" id="nShiftLbl"></span></div>
     <label class="lbl" style="margin-bottom:10px">Crew <input data-n="crew" data-ps style="max-width:320px" aria-label="Crew on this shift"></label>
     <table class="sum"><thead><tr><th>Well</th><th>This shift</th><th class="r">Total stages</th><th class="r">Completed</th><th class="r">Remaining</th></tr></thead><tbody id="nWells"></tbody></table>
-    <div class="shiftbar" style="margin:10px 0 0"><span class="pill">Stages<b id="nStages">0</b></span><span class="pill">Runs<b id="nRuns">0</b></span><span class="pill rempill" id="nRemBox">Total remaining<b id="nRem">0</b></span></div>
+    <div class="shiftbar" style="margin:10px 0 0"><span class="pill">Stages<b id="nStages">0</b></span><span class="pill runpill">Runs<button id="runMoveDn" class="rm" aria-label="Move one run out of this shift">−</button><b id="nRuns">0</b><button id="runMoveUp" class="rm" aria-label="Move one run into this shift">+</button></span><span class="pill rempill" id="nRemBox">Total remaining<b id="nRem">0</b></span></div>
     <p class="hint">Completed is the highest stage number done on that well. Remaining is total stages minus completed. Total stages is kept with the well.</p>
   </section>
   <section class="card">
     <div class="head"><h2>Checks</h2></div>
     <div class="ckh"><span class="lbl">Weekly checks</span><button class="ed" data-edit="weekly">Edit list</button></div><div class="checks" id="cWeekly"></div>
     <div class="ckh" style="margin-top:10px"><span class="lbl">Daily duties</span><button class="ed" data-edit="daily">Edit list</button></div><div class="checks" id="cDaily"></div>
-    <p class="hint">Lists are shared by Days and Nights and stay for the next job.</p>
+    <p class="hint">Edit list to pick which checks apply to this job, or add a new one. The full list stays for the next job; selected checks are shared by Days and Nights, and reset to none on New job.</p>
   </section>
   <section class="card">
     <div class="head"><h2 id="opsTitle">Operations</h2></div>
@@ -329,6 +336,12 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
   <label class="lbl" for="tTo" style="margin-top:10px">Tech emails</label><input id="tTo" type="text" inputmode="email" placeholder="Separate addresses with ; or ,">
   <pre id="tPrev" style="white-space:pre-wrap;font:13px/1.4 ui-monospace,monospace;background:var(--bg);border-radius:6px;padding:8px;margin:10px 0 0;max-height:30vh;overflow:auto"></pre>
   <div class="row"><button id="tClose">Close</button><button id="tCopy">Copy</button><a class="mail" id="tMail" href="#">Email</a></div></dialog>
+<dialog id="dlgAddEq"><h2>Add equipment</h2>
+  <p class="hint" style="margin-top:0">Quick add a tool, or type another name.</p>
+  <div class="row" style="justify-content:flex-start" id="aeQuick"><button type="button" data-aeq="BRT">BRT</button><button type="button" data-aeq="Swivel">Swivel</button><button type="button" data-aeq="CCL">CCL</button></div>
+  <label class="lbl" for="aeOther" style="margin-top:10px">Other</label>
+  <div class="row" style="justify-content:flex-start"><input id="aeOther" placeholder="Tool name" autocomplete="off" style="flex:1"><button class="primary" id="aeAdd">Add</button></div>
+  <div class="row"><button id="aeClose">Cancel</button></div></dialog>
 <dialog id="dlgWell"><h2>Well</h2><label class="lbl" for="wcName">Name</label><input id="wcName" autocomplete="off"><div class="lbl" style="margin-top:10px">Colour</div><div class="wsw" id="wcSw"></div><div class="row"><button class="primary" id="wcClose">Done</button></div></dialog>
 <dialog id="dlgInst"><h2>Install White Board</h2>
   <p>Put White Board on this PC so it opens in its own window from the desktop and taskbar, and works without internet.</p>
@@ -343,7 +356,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 <dialog id="dlgMore"><h2>More</h2>
   <div class="row" style="justify-content:flex-start"><button id="showHist">Past days</button><button id="exp">Backup (copy)</button><button id="imp">Restore</button><button id="newjob" class="danger">New job…</button><a class="mail" href="help.html" target="_blank" rel="noopener" style="min-height:40px">Help</a></div>
   <div class="zoomrow"><label for="zoom">Screen size</label><button type="button" id="zDown" aria-label="Smaller">A−</button><input type="range" id="zoom" min="60" max="130" step="5" value="100"><button type="button" id="zUp" aria-label="Bigger">A+</button><b id="zVal">100%</b><button type="button" id="zReset" class="mini">Reset</button></div>
-  <div class="zoomrow"><label>Email PDF</label><div class="seg thseg" id="mailSeg"><button type="button" data-mm="share">Share box</button><button type="button" data-mm="app">Email app</button></div></div>
+  <div class="zoomrow"><label>Shift</label><div class="seg thseg" id="shiftModeSeg"><button type="button" data-sm="auto">Auto</button><button type="button" data-sm="manual">Manual</button></div><input type="time" id="shiftTime" title="Time of day the shift changes (and 12 hours later)" style="max-width:110px"></div>
   <div class="zoomrow"><label>Tabs</label><div class="seg thseg" id="tabSeg"><button type="button" data-tp="top">Top</button><button type="button" data-tp="side">Side</button></div></div>
   <div class="zoomrow"><label>Theme</label><div class="seg thseg" id="themeSeg"><button type="button" data-th="">Match PC</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
   <div id="moreBody" style="margin-top:10px"></div>
@@ -384,10 +397,15 @@ const isRebuild=e=>/^(cable ?head|pack ?off)$/i.test((e.name||'').trim());
 const lifeCls=e=>!isRebuild(e)?'':e.count>=50?'life-red':e.count>=40?'life-yel':'';
 const lifeTip=e=>!isRebuild(e)?'':e.count>=50?'Due for redo (50 runs)':e.count>=40?'Getting close: redo at 50 runs':'';
 {const hd=document.querySelector('header.top');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');new ResizeObserver(setH).observe(hd);setH()}
-const MKEY='whiteboard.mailmode';
-const mailMode=()=>{try{return localStorage.getItem(MKEY)||'share'}catch(e){return 'share'}};
-const paintMail=()=>document.querySelectorAll('#mailSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===mailMode()));
 const ZKEY='whiteboard.zoom',TKEY='whiteboard.theme',PKEY='whiteboard.tabs';
+const SMKEY='whiteboard.shiftmode',STKEY='whiteboard.shifttime';
+const shiftMode=()=>{try{return localStorage.getItem(SMKEY)||'manual'}catch(e){return 'manual'}};
+const shiftTimeVal=()=>{try{return localStorage.getItem(STKEY)||'06:30'}catch(e){return '06:30'}};
+const autoShiftNow=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'')||[0,6,30];const start=(+m[1])*60+(+m[2]);const now=new Date();const mins=now.getHours()*60+now.getMinutes();const end=(start+720)%1440;
+  const inFirst=start<=end?(mins>=start&&mins<end):(mins>=start||mins<end);return inFirst?'D':'N'};
+const paintShiftMode=()=>{const m=shiftMode();document.querySelectorAll('#shiftModeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===m));
+  $('shiftTime').hidden=m!=='auto';$('shiftSeg').querySelectorAll('button').forEach(b=>b.disabled=m==='auto');
+  $('shiftSeg').title=m==='auto'?'Shift changes automatically at the set time. Switch to Manual in More to change by hand.':'Current shift. New stages and runs get tagged with it.'};
 const setTabs=(t,save=true)=>{t=t==='side'?'side':'top';document.documentElement.classList.toggle('tabs-side',t==='side');
   document.querySelectorAll('#tabSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tp===t));if(save)try{localStorage.setItem(PKEY,t)}catch(e){}};
 try{setTabs(localStorage.getItem(PKEY)||'top',false)}catch(e){}
@@ -397,6 +415,7 @@ try{setTheme(localStorage.getItem(TKEY)||'',false)}catch(e){}
 const setZoom=(z,save=true)=>{z=Math.min(130,Math.max(60,Math.round(z/5)*5));document.documentElement.style.zoom=z/100;
   const r=document.getElementById('zoom');if(r){r.value=z;document.getElementById('zVal').textContent=z+'%'}if(save)try{localStorage.setItem(ZKEY,z)}catch(e){}};
 try{setZoom(+localStorage.getItem(ZKEY)||100,false)}catch(e){}
+try{$('shiftTime').value=shiftTimeVal()}catch(e){}
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.wells)S=fresh();
 const XO_TO='pdreports@bonnettsenergy.com',TECH_TO='cwingie@bonnettsenergy.com; kagunias@bonnettsenergy.com';
@@ -406,7 +425,8 @@ const norm=()=>{S.runs=S.runs||[];S.notes=S.notes||{};if(!S.notes.to)S.notes.to=
   if(!S.notes.injMoved){const at=Math.max(...S.notes.jobEq.map((e,k)=>/package/i.test(e.name)?k:-1))+1;const add=[];
     [['Injector','injector'],['Accumulator','accum']].forEach(([nm,k])=>{if(!S.notes.jobEq.some(e=>e.name.toLowerCase()===nm.toLowerCase()))add.push({id:uid(),name:nm,sn:S.notes[k]||'',exp:''});delete S.notes[k]});
     S.notes.jobEq.splice(at>0?at:S.notes.jobEq.length,0,...add);S.notes.injMoved=true}
-  S.notes.sh=S.notes.sh||{D:{checks:S.notes.checks||{},ops:S.notes.ops||''},N:{checks:{},ops:''}};if(S.notes.crew&&!S.notes.sh.D.crew){S.notes.sh.D.crew=S.notes.crew}delete S.notes.crew;delete S.notes.checks;delete S.notes.ops;S.history=S.history||[];if(!S.shift)S.shift='D'};
+  S.notes.sh=S.notes.sh||{D:{checks:S.notes.checks||{},ops:S.notes.ops||''},N:{checks:{},ops:''}};if(S.notes.crew&&!S.notes.sh.D.crew){S.notes.sh.D.crew=S.notes.crew}delete S.notes.crew;delete S.notes.checks;delete S.notes.ops;S.history=S.history||[];if(!S.shift)S.shift='D';
+  S.lists.weekly.forEach(x=>{if(x.active===undefined)x.active=true});S.lists.daily.forEach(x=>{if(x.active===undefined)x.active=true})};
 norm();
 S.wells.forEach(w=>{w.last=Math.floor(+w.last||0)});
 {const OLD={"#e53935": "#ff0000", "#fb8c00": "#ffa500", "#fdd835": "#ffff00", "#43a047": "#009900", "#00897b": "#008080", "#1e88e5": "#0000ff", "#3949ab": "#000080", "#8e24aa": "#800080", "#d81b60": "#ffc0cb", "#6d4c41": "#a52a2a", "#757575": "#595959", "#212121": "#000080"};S.wells.forEach(w=>{if(OLD[w.color])w.color=OLD[w.color]})}
@@ -437,11 +457,12 @@ function render(){
   const eqRow=e=>`<div class="eq ${e.on?'':'off'}" data-id="${e.id}">
     <input type="checkbox" data-a="on" ${e.on?'checked':''} aria-label="Count ${esc(e.name)} on +1 run">
     <input data-a="name" value="${esc(e.name)}" aria-label="Equipment name" ${e.ser?'':'class="wide"'}>
-    ${e.ser?`<input class="ser" data-a="serial" value="${esc(e.serial)}" placeholder="S/N" aria-label="Serial number">${e.on?'':`<input class="nt" data-a="note" value="${esc(e.note||'')}" placeholder="Additional notes" aria-label="Additional notes for ${esc(e.name)}">`}`:''}
+    ${e.ser?`<input class="ser" data-a="serial" value="${esc(e.serial)}" placeholder="S/N" aria-label="Serial number">${e.on?'':`<textarea class="nt" data-a="note" rows="1" placeholder="Additional notes" aria-label="Additional notes for ${esc(e.name)}">${esc(e.note||'')}</textarea>`}`:''}
     <div class="cnt"><button data-a="dn" aria-label="One less">−</button><b class="${lifeCls(e)}" title="${lifeTip(e)}">${e.count}</b><button data-a="up" aria-label="One more">+</button>${isRebuild(e)?`<button class="rs" data-a="reset" title="Reset to 0 after a redo" aria-label="Reset ${esc(e.name)}">↺</button>`:'<span class="rs-ph"></span>'}<button class="x" data-a="del" title="Remove" aria-label="Remove ${esc(e.name)}">✕</button></div></div>`;
   const onEq=S.equipment.filter(e=>e.on),offEq=S.equipment.filter(e=>!e.on);
   $('eqList').innerHTML=(onEq.map(eqRow).join('')||(S.equipment.length?'<p class="hint">Nothing checked. Open the list below to put items on the string.</p>':'<p class="hint">No equipment yet. Add what you want counted.</p>'))
     +(offEq.length?`<details class="offeq" ${eqOpen?'open':''}><summary>Not on the string (${offEq.length})</summary>${offEq.map(eqRow).join('')}</details>`:'');
+  $('eqList').querySelectorAll('.nt').forEach(growNt);
   $('wCount').textContent=S.wells.length;
   $('grid').style.setProperty('--n',Math.max(1,S.wells.length));
   $('grid').innerHTML=S.wells.map((w,i)=>`<div class="well" data-w="${i}" ${wStyle(w)}>
@@ -460,6 +481,8 @@ function render(){
 }
 
 /* equipment */
+const growNt=el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px'};
+$('eqList').addEventListener('input',ev=>{if(ev.target.classList.contains('nt'))growNt(ev.target)});
 $('eqList').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const id=b.closest('.eq').dataset.id;const e=S.equipment.find(x=>x.id===id);
   if(b.dataset.a==='up')change(()=>e.count++);
   if(b.dataset.a==='dn')change(()=>{if(e.count>0)e.count--});
@@ -480,7 +503,12 @@ const techRender=()=>{$('tPrev').textContent='Subject: '+techSubj()+'\n\n'+techB
 $('techBtn').onclick=()=>{if(!S.equipment.length)return toast('Nothing in the run counter');$('tTo').value=S.techTo||'';techRender();$('dlgTech').showModal()};
 $('tTo').addEventListener('input',()=>{S.techTo=$('tTo').value;save();techRender()});
 $('tClose').onclick=()=>$('dlgTech').close();
-$('addEq').onclick=()=>{change(()=>S.equipment.push({id:uid(),name:'New item',serial:'',ser:true,count:0,on:true}));const ins=$('eqList').querySelectorAll('[data-a=name]');const l=ins[ins.length-1];l.focus();l.select()};
+const addEquip=name=>{let newId;change(()=>{newId=uid();S.equipment.push({id:newId,name,serial:'',ser:true,count:0,on:true})});toast(name+' added');const ser=$('eqList').querySelector(`[data-id="${newId}"] .ser`);if(ser)ser.focus()};
+$('addEq').onclick=()=>{$('aeOther').value='';$('dlgAddEq').showModal()};
+$('aeQuick').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;addEquip(b.dataset.aeq);$('dlgAddEq').close()};
+$('aeAdd').onclick=()=>{const v=$('aeOther').value.trim();if(!v)return;addEquip(v);$('dlgAddEq').close()};
+$('aeOther').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('aeAdd').click()}});
+$('aeClose').onclick=()=>$('dlgAddEq').close();
 
 /* wells */
 $('wUp').onclick=()=>change(()=>S.wells.push({id:uid(),name:'Well '+(S.wells.length+1),zero:'',last:0,stages:[]}));
@@ -490,7 +518,7 @@ $('grid').addEventListener('change',ev=>{const t=ev.target,w=S.wells[t.closest('
   if(t.dataset.a==='wname')change(()=>w.name=t.value.trim()||w.name);
   if(t.dataset.a==='zero')change(()=>w.zero=t.value.trim());});
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const wi=+b.closest('.well').dataset.w,w=S.wells[wi];
-  if(b.dataset.a==='addS'){const n=nextNum(w);change(()=>{const id=uid();w.stages.push({id,num:n,color:'',note:'',shift:S.shift});shD(S.shift).log.push({sid:id,w:w.id,num:n,note:''})});toast(w.name+': stage '+n+' added')}
+  if(b.dataset.a==='addS'){const n=nextNum(w);let hadEq=false;change(()=>{const id=uid();const onEq=S.equipment.filter(x=>x.on);hadEq=onEq.length>0;onEq.forEach(x=>x.count++);const autoEq=onEq.map(x=>x.id);if(hadEq)shD(S.shift).runs++;w.stages.push({id,num:n,color:'',note:'',shift:S.shift,autoEq});shD(S.shift).log.push({sid:id,w:w.id,num:n,note:''})});toast(w.name+': stage '+n+' added'+(hadEq?'':' — nothing checked to count'))}
   if(b.dataset.s!=null)openStage(wi,+b.dataset.s);
   if(b.dataset.a==='wcol'){wcCur=wi;$('wcName').value=w.name;$('wcSw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===(w.color||'')));$('dlgWell').showModal()}});
 let wcCur=0;
@@ -513,10 +541,13 @@ $('sShift').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;pickSh
 $('fStage').onsubmit=ev=>{ev.preventDefault();const[wi,si]=cur;const s=S.wells[wi].stages[si];
   const moved=pickSh!==s.shift;
   change(()=>{s.num=$('sNum').value.trim()||s.num;s.note=$('sNote').value.trim();s.color=pick;const[k,e]=logEntry(s.id);if(e){e.num=s.num;e.note=s.note}
-    if(moved){if(e)shD(k).log=shD(k).log.filter(y=>y!==e);shD(pickSh).log.push({sid:s.id,w:S.wells[wi].id,num:s.num,note:s.note});s.shift=pickSh}});
+    if(moved){const oldK=s.shift;if(e)shD(k).log=shD(k).log.filter(y=>y!==e);shD(pickSh).log.push({sid:s.id,w:S.wells[wi].id,num:s.num,note:s.note});s.shift=pickSh;
+      if(s.autoEq&&s.autoEq.length){if(shD(oldK).runs>0)shD(oldK).runs--;shD(pickSh).runs++}}});
   $('dlgStage').close();if(moved)toast('Stage '+s.num+' moved to '+SH[pickSh])};
 $('sCancel').onclick=()=>$('dlgStage').close();
-$('sDel').onclick=()=>{const[wi,si]=cur;change(()=>{const[x]=S.wells[wi].stages.splice(si,1);const[k,e]=logEntry(x.id);if(e)shD(k).log=shD(k).log.filter(y=>y!==e)});$('dlgStage').close();toast('Stage deleted')};
+$('sDel').onclick=()=>{const[wi,si]=cur;change(()=>{const[x]=S.wells[wi].stages.splice(si,1);const[k,e]=logEntry(x.id);if(e)shD(k).log=shD(k).log.filter(y=>y!==e);
+    if(x.autoEq&&x.autoEq.length){x.autoEq.forEach(id=>{const eq=S.equipment.find(q=>q.id===id);if(eq&&eq.count>0)eq.count--});const rk=k||x.shift;if(rk&&shD(rk).runs>0)shD(rk).runs--}});
+  $('dlgStage').close();toast('Stage deleted')};
 
 /* day */
 $('newday').onclick=async()=>{const tot=S.wells.reduce((a,w)=>a+cnt(w.stages),0);
@@ -526,7 +557,7 @@ $('newday').onclick=async()=>{const tot=S.wells.reduce((a,w)=>a+cnt(w.stages),0)
 $('newjob').onclick=()=>{$('dlgMore').close();$('jKeepCounts').checked=false;$('dlgJob').showModal()};
 $('jNo').onclick=()=>$('dlgJob').close();
 $('jYes').onclick=()=>{const keep=$('jKeepCounts').checked;
-  change(()=>{const f=fresh();S.wells=f.wells;S.history=[];const names=(S.notes.jobEq||[]).map(e=>({id:uid(),name:e.name,sn:'',exp:''}));S.notes={jobEq:names,pkgMoved:true,injMoved:true};norm();migrateLog();S.equipment.forEach(e=>{if(!keep)e.count=0;e.serial='';e.note=''})});
+  change(()=>{const f=fresh();S.wells=f.wells;S.history=[];const names=(S.notes.jobEq||[]).map(e=>({id:uid(),name:e.name,sn:'',exp:''}));S.notes={jobEq:names,pkgMoved:true,injMoved:true};norm();migrateLog();S.equipment.forEach(e=>{if(!keep)e.count=0;e.serial='';e.note=''});S.lists.weekly.forEach(x=>x.active=false);S.lists.daily.forEach(x=>x.active=false)});
   fillNotes();$('dlgJob').close();toast('New job started')};
 $('undo').onclick=()=>{const p=undo.pop();if(!p)return;S=JSON.parse(p);save();render();fillNotes();toast('Undone')};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('undo').click()}});
@@ -538,9 +569,13 @@ $('copy').onclick=()=>copy(summary());
 
 /* more */
 $('more').onclick=()=>{$('moreBody').innerHTML='';$('dlgMore').showModal()};
-$('mailSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem(MKEY,b.dataset.mm)}catch(x){}paintMail()};paintMail();
 $('tabSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTabs(b.dataset.tp)};
 try{setTabs(localStorage.getItem(PKEY)||'top',false)}catch(e){}
+$('shiftModeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem(SMKEY,b.dataset.sm)}catch(x){}paintShiftMode();checkAutoShift()};
+$('shiftTime').addEventListener('change',()=>{try{localStorage.setItem(STKEY,$('shiftTime').value||'06:30')}catch(e){}checkAutoShift()});
+paintShiftMode();
+const checkAutoShift=()=>{if(shiftMode()!=='auto')return;const want=autoShiftNow(shiftTimeVal());if(S.shift!==want){change(()=>S.shift=want);toast('Auto-switched to '+SH[want])}};
+checkAutoShift();
 $('themeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.th)};
 try{setTheme(localStorage.getItem(TKEY)||'',false)}catch(e){}
 $('zoom').oninput=e=>setZoom(+e.target.value);
@@ -560,14 +595,21 @@ document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{if(S.shift!=
 
 /* notes */
 const N=S=>S.notes;const SD=()=>S.notes.sh[VS];
+const otherShift=k=>k==='D'?'N':'D';
+$('runMoveDn').onclick=()=>{if(SD().runs<=0)return toast('No runs to move');const o=otherShift(VS);change(()=>{SD().runs--;shD(o).runs++});toast('Moved 1 run to '+SH[o])};
+$('runMoveUp').onclick=()=>{const o=otherShift(VS);if(shD(o).runs<=0)return toast('No runs on '+SH[o]+' to move');change(()=>{shD(o).runs--;SD().runs++});toast('Moved 1 run from '+SH[o])};
 const editing={weekly:false,daily:false};
 function renderChecks(){[['weekly','cWeekly'],['daily','cDaily']].forEach(([k,id])=>{const L=S.lists[k];
   document.querySelector(`[data-edit=${k}]`).setAttribute('aria-pressed',editing[k]);document.querySelector(`[data-edit=${k}]`).textContent=editing[k]?'Done':'Edit list';
-  $(id).innerHTML=editing[k]?L.map((x,i)=>`<div class="erow"><input data-lt="${k}" data-i="${i}" value="${esc(x.t)}" aria-label="Task name"><button class="x" data-ldel="${k}" data-i="${i}" title="Remove" aria-label="Remove ${esc(x.t)}">✕</button></div>`).join('')+`<button class="addt" data-ladd="${k}">+ Add task</button>`
-   :L.map(x=>`<label><input type="checkbox" data-c="${x.id}" ${SD().checks[x.id]?'checked':''}>${esc(x.t)}</label>`).join('')||'<p class="hint">No tasks. Tap Edit list to add some.</p>'})}
+  if(editing[k]){
+    $(id).innerHTML=L.map((x,i)=>`<div class="erow"><input type="checkbox" class="ae" data-at="${k}" data-i="${i}" ${x.active?'checked':''} title="Include in this job" aria-label="Include ${esc(x.t)} in this job"><input data-lt="${k}" data-i="${i}" value="${esc(x.t)}" aria-label="Task name"><button class="x" data-ldel="${k}" data-i="${i}" title="Remove" aria-label="Remove ${esc(x.t)}">✕</button></div>`).join('')+`<button class="addt" data-ladd="${k}">+ Add task</button>`;
+  }else{
+    const active=L.filter(x=>x.active);
+    $(id).innerHTML=active.length?active.map(x=>`<label><input type="checkbox" data-c="${x.id}" ${SD().checks[x.id]?'checked':''}>${esc(x.t)}</label>`).join(''):'<p class="hint">No checks selected for this job. Tap Edit list to choose which apply.</p>';
+  }})}
 $('pNotes').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.edit){const k=b.dataset.edit;editing[k]=!editing[k];if(!editing[k]){S.lists[k]=S.lists[k].filter(x=>x.t.trim());save();renderNotes()}renderChecks()}
-  if(b.dataset.ladd){const k=b.dataset.ladd;change(()=>S.lists[k].push({id:uid(),t:''}));renderChecks();[...$(k==='weekly'?'cWeekly':'cDaily').querySelectorAll('[data-lt]')].pop().focus()}
+  if(b.dataset.ladd){const k=b.dataset.ladd;change(()=>S.lists[k].push({id:uid(),t:'',active:true}));renderChecks();[...$(k==='weekly'?'cWeekly':'cDaily').querySelectorAll('[data-lt]')].pop().focus()}
   if(b.dataset.ldel){const k=b.dataset.ldel;change(()=>S.lists[k].splice(+b.dataset.i,1));renderChecks()}});
 $('pNotes').addEventListener('keydown',ev=>{const t=ev.target;if(t.dataset.lt&&ev.key==='Enter'){ev.preventDefault();document.querySelector(`[data-ladd=${t.dataset.lt}]`).click()}});
 const fillNotes=()=>{renderJe();renderChecks();document.querySelectorAll('[data-n]').forEach(i=>i.value=(i.hasAttribute('data-ps')?SD():N(S))[i.dataset.n]||'');document.querySelectorAll('#pNotes [data-c]').forEach(i=>i.checked=!!SD().checks[i.dataset.c])};
@@ -587,6 +629,7 @@ $('pNotes').addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.n){(t.hasAttribute('data-ps')?SD():N(S))[t.dataset.n]=t.value;save();renderNotes()}
   if(t.dataset.c){SD().checks[t.dataset.c]=t.checked;save();renderNotes()}
   if(t.dataset.lt){S.lists[t.dataset.lt][+t.dataset.i].t=t.value;save();renderNotes()}
+  if(t.dataset.at){S.lists[t.dataset.at][+t.dataset.i].active=t.checked;save();renderChecks()}
   if(t.dataset.wt!=null){S.wells[t.dataset.wt].total=t.value.trim();save();renderNotes()}});
 $('pNotes').addEventListener('change',ev=>{if(ev.target.dataset.wt!=null)render()});
 const bullets=t=>(t||'').split('\n').map(l=>l.replace(/^\s*[•\-*]\s*/,'').trim()).filter(Boolean).map(l=>'• '+l);
@@ -611,14 +654,15 @@ function notesText(){const n=N(S),c=SD().checks,L=[];
   (n.jobEq||[]).forEach(e=>{if(e.sn||e.exp)L.push(e.name+': '+(e.sn||'-')+(e.exp?' (exp '+fmtD(e.exp)+')':''))});L.push('');
   L.push('STAGES - '+SH[VS]+': '+S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0)+'    RUNS: '+SD().runs+(remTot()!==''?'    TOTAL REMAINING: '+remTot():''));
   S.wells.forEach(w=>{const st=shiftStages(w);L.push(w.name+(w.color?' ('+(WCOLORS.find(c=>c[0]===w.color)||['',''])[1]+')':'')+': this shift '+(st.length?st.map(s=>s.num+(s.note?' ('+s.note+')':'')).join(', '):'none')+' | completed '+done(w)+(w.total?' of '+w.total+' | remaining '+rem(w):''))});
-  L.push('','WEEKLY CHECKS');S.lists.weekly.forEach(x=>L.push((c[x.id]?'[x] ':'[ ] ')+x.t));
-  L.push('','DAILY DUTIES');S.lists.daily.forEach(x=>L.push((c[x.id]?'[x] ':'[ ] ')+x.t));
+  L.push('','WEEKLY CHECKS');S.lists.weekly.filter(x=>x.active).forEach(x=>L.push((c[x.id]?'[x] ':'[ ] ')+x.t));
+  L.push('','DAILY DUTIES');S.lists.daily.filter(x=>x.active).forEach(x=>L.push((c[x.id]?'[x] ':'[ ] ')+x.t));
   L.push('','OPERATIONS',...(bullets(SD().ops).length?bullets(SD().ops):['-']));
   return L.join('\n')}
 function renderNotes(){const tb=$('nWells');if(!tb)return;
   $('nTitle').textContent=SH[VS]+' shift';$('opsTitle').textContent=SH[VS]+' operations';$('nShiftLbl').textContent=SH[VS]+' · '+today();
   $('nStages').textContent=S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0);
   $('nRuns').textContent=SD().runs;{const t=remTot();$('nRem').textContent=t;$('nRemBox').hidden=t===''}
+  $('runMoveDn').title='Move one run from '+SH[VS]+' to '+SH[otherShift(VS)];$('runMoveUp').title='Move one run from '+SH[otherShift(VS)]+' to '+SH[VS];
   const f=document.activeElement&&document.activeElement.dataset.wt;
   if(f==null)tb.innerHTML=S.wells.map((w,i)=>{const st=shiftStages(w);return`<tr><td>${wChip(w)}</td><td>${st.length?st.map(s=>esc(s.num)).join(', '):'—'}</td><td class="r"><input data-wt="${i}" value="${esc(w.total||'')}" inputmode="numeric" aria-label="Total stages ${esc(w.name)}"></td><td class="r">${done(w)}</td><td class="r"><b>${rem(w)}</b></td></tr>`}).join('');
   const sub=subject();$('subj').textContent='Subject: '+sub;
@@ -638,8 +682,8 @@ function buildDoc(){const n=N(S),c=SD().checks,e=esc,box=v=>v?'☒':'☐';
   <h2>Wells</h2><table><tr><th>Well</th><th>This shift</th><th class="r">Total stages</th><th class="r">Completed</th><th class="r">Remaining</th></tr>
   ${S.wells.map(w=>{const st=shiftStages(w);return`<tr><td>${chip(w)}</td><td>${st.length?st.map(x=>e(x.num)+(x.note?' ('+e(x.note)+')':'')).join(', '):'—'}</td><td class="r">${e(w.total||'')}</td><td class="r">${done(w)}</td><td class="r"><b>${rem(w)}</b></td></tr>`}).join('')}</table>
   <div class="tot"><div>Stages this shift<b>${S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0)}</b></div><div>Runs this shift<b>${SD().runs}</b></div>${remTot()!==''?`<div class="rt">Total remaining<b>${remTot()}</b></div>`:''}</div>
-  <h2>Checks</h2><div class="cols"><div><b>Weekly checks</b>${S.lists.weekly.map(x=>`<div class="ck"><span>${box(c[x.id])}</span><span>${e(x.t)}</span></div>`).join('')}</div>
-  <div><b>Daily duties</b>${S.lists.daily.map(x=>`<div class="ck"><span>${box(c[x.id])}</span><span>${e(x.t)}</span></div>`).join('')}</div></div>
+  <h2>Checks</h2><div class="cols"><div><b>Weekly checks</b>${S.lists.weekly.filter(x=>x.active).map(x=>`<div class="ck"><span>${box(c[x.id])}</span><span>${e(x.t)}</span></div>`).join('')}</div>
+  <div><b>Daily duties</b>${S.lists.daily.filter(x=>x.active).map(x=>`<div class="ck"><span>${box(c[x.id])}</span><span>${e(x.t)}</span></div>`).join('')}</div></div>
   <h2>Operations</h2>${ops.length?`<ul>${ops.map(o=>`<li>${e(o.replace(/^•\s*/,''))}</li>`).join('')}</ul>`:'<p>-</p>'}`}
 const buildPrint=()=>{$('printView').innerHTML=buildDoc()};
 /* ---- PDF: render the XO document to an image and wrap it in a letter-size PDF ---- */
@@ -683,11 +727,9 @@ $('nPdfMail').onclick=async()=>{const b=$('nPdfMail');const subj=subject();let c
   b.disabled=true;b.textContent='Making PDF…';
   try{const bytes=await makePdf();const file=new File([bytes],pdfName(),{type:'application/pdf'});
     const body=subj;
-    if(mailMode()==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:subj,text:body});toast(copied?'Subject copied: paste it into the subject line (Ctrl+V)':'Shared');return}catch(e){if(e.name==='AbortError')return}}
     const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     setTimeout(()=>{location.href='mailto:'+toList(N(S).to)+'?subject='+encodeURIComponent(subject())+'&body='+encodeURIComponent(body)},600);
-    toast('PDF saved to Downloads ('+file.name+'). Drag it into the email.',7000);
+    toast('PDF saved to Downloads ('+file.name+'). Subject copied'+(copied?'':' (copy blocked)')+' — drag it into the email.',7000);
   }catch(e){toast('Couldn\'t make the PDF. Use Print / Save PDF instead.')}
   finally{b.disabled=false;b.textContent='Email PDF'}};
 $('nPrint').onclick=()=>{buildPrint();const t=document.title;document.title=subject();const img=$('printView').querySelector('img');
@@ -701,7 +743,7 @@ fillNotes();
 try{const t=localStorage.getItem(KEY+'.tab');if(t==='D'||t==='N'||t==='job')document.querySelector('[data-tab='+t+']').click()}catch(e){}
 
 render();
-setInterval(()=>$('date').innerHTML=dateHtml(),10000);
+setInterval(()=>{$('date').innerHTML=dateHtml();checkAutoShift()},10000);
 }
 </script>
 <script>

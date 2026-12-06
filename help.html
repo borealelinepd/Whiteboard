@@ -75,7 +75,8 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   <figure class="small"><img src="help/shift-switch.png" alt="Days and Nights switch with Days selected in yellow"></figure>
   <p>This is the most important button in the app. It tells White Board <b>which crew is working right now</b>. Yellow <span class="key days">☀ Days</span> means day shift; blue <span class="key nights">☾ Nights</span> means night shift.</p>
   <p>Every stage you add and every <span class="key">+1 run</span> you press is tagged with the shift that's selected. That's how the Days XO and Nights XO tabs know which stages and runs belong to which crew.</p>
-  <div class="warn"><b>Switch it at crew change.</b>It doesn't change by itself. If nights forgets to switch, their stages get counted on the Days XO notes. Each stage shows a small <b>D</b> or <b>N</b> tag so you can check.</div>
+  <p><b>Auto or Manual</b> (More → <b>Shift</b>): in <b>Auto</b>, White Board switches Days/Nights by itself at a time you set (default 6:30, and 12 hours later), and the Days/Nights buttons are locked since the time does the switching. In <b>Manual</b>, nothing changes by itself — you press the button yourself at crew change, same as before.</p>
+  <div class="warn"><b>Crew change not at the set time?</b> Switch <b>More → Shift</b> to <b>Manual</b> and press the button by hand. In Manual, if nights forgets to switch, their stages get counted on the Days XO notes. Each stage shows a small <b>D</b> or <b>N</b> tag so you can check.</div>
   <figure><img src="help/header-nights.png" alt="Top bar with Nights selected in blue"><figcaption>Nights selected: the switch turns blue.</figcaption></figure>
   <p>Got a stage on the wrong shift? Tap the stage on the Board, pick the right <b>Shift</b>, and <b>Save</b>. The stage moves to that shift's XO notes and its D / N tag changes.</p>
 </section>
@@ -115,7 +116,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
     <li>The <span class="key">−</span> <span class="key">+</span> beside an item change just that item.</li>
     <li><b>Cable Head and Pack Off</b>: the count turns <b style="background:#ffd400;color:#111;padding:0 4px;border-radius:4px">yellow at 40</b> runs and <b style="background:#d32f2f;color:#fff;padding:0 4px;border-radius:4px">red at 50</b>, when they're due to be redone. After a redo, press <span class="key">↺</span> beside the count to reset it to 0.</li>
     <li><b>Untick</b> an item to take it off the string. It moves into <b>Not on the string</b> and keeps its count. Click that line to open it and tick the item back on.</li>
-    <li><span class="key">+ Add</span> adds equipment (a second BRT, a CCL). Each one except Cable Head and Pack Off gets an <b>S/N</b> box beside the name. <b>Additional notes</b> only show for items in <b>Not on the string</b>. Empty boxes stay hidden; point at the row (or click into it) to show them. <b>✕</b> removes an item.</li>
+    <li><span class="key">+ Add</span> opens a small window with quick buttons for <b>BRT</b>, <b>Swivel</b> and <b>CCL</b>, plus an <b>Other</b> box for anything else (a second BRT, a different tool). Each one except Cable Head and Pack Off gets an <b>S/N</b> box beside the name. <b>Additional notes</b> only show for items in <b>Not on the string</b>, and the box grows as you type. Empty boxes stay hidden; point at the row (or click into it) to show them. <b>✕</b> removes an item.</li>
     <li><span class="key">Email Tech</span> emails the whole run counter, with S/Ns, run counts and notes, to the tech team. Send it at the end of a job, before <b>New job</b>.</li>
   </ul>
   <figure><img src="help/run-counter-open.png" alt="Run counter with Not on the string opened showing Swivel"><figcaption>Not on the string opened, showing the Swivel with its S/N, note and count.</figcaption></figure>
@@ -127,7 +128,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
     <li><b>Number of wells</b> <span class="key">−</span> <span class="key">+</span> sets how many columns there are. Removing a well asks first if it has stages.</li>
     <li>Click the <b>well name</b> at the top of a column to change the name or pick the <b>well colour</b> (same colours as the Boreal Notes workbook). The colour shows on the XO notes too.</li>
     <li>Type the <b>Zero @</b> under the name.</li>
-    <li><span class="key">+ 19</span> adds the next stage number (19 here). Numbers carry on from the last stage, even after New day.</li>
+    <li><span class="key">+ 19</span> adds the next stage number (19 here). Numbers carry on from the last stage, even after New day. Adding a stage also counts <b>+1 run</b> on whatever's ticked in the run counter; deleting that stage undoes it.</li>
     <li><b>Reruns:</b> add the rerun as its own stage and change its number to something like <b>15.1</b> or <b>15 rerun</b>. It counts as a stage on the tickets and XO notes. Completed only uses the whole number (15), so Remaining stays a whole number.</li>
     <li>Bottom of each column: Days and Nights stages today and today's total, with completed / total stages under it.</li>
   </ul>
@@ -147,7 +148,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   <figure><img src="help/xo-shift.png" alt="Days shift summary with stages, runs and wells table"></figure>
   <ul>
     <li><b>Crew</b>: each shift keeps its own crew names.</li>
-    <li><b>Stages</b> and <b>Runs</b>: this shift's totals.</li>
+    <li><b>Stages</b> and <b>Runs</b>: this shift's totals. The small <span class="key">−</span> <span class="key">+</span> beside Runs move one run to or from the other shift, for a run logged on the wrong side of a crew change.</li>
     <li><b>Total stages</b>: type it once per well. Both XO tabs share it.</li>
     <li><b>Completed</b> is the highest stage number done. <b>Remaining</b> = total stages − completed.</li>
   </ul>
@@ -155,15 +156,15 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 
   <h3>Checks</h3>
   <figure><img src="help/xo-checks.png" alt="Weekly checks and daily duties checkboxes"></figure>
-  <p><span class="key">Edit list</span> lets you rename, add or remove tasks. Press <span class="key">Done</span> when finished. Both shifts use the same lists, and they stay for the next job.</p>
+  <p>Only checks selected for this job show up here. <span class="key">Edit list</span> lets you tick which ones apply to this job, rename or remove a task, or add a new one. Press <span class="key">Done</span> when finished. The full list stays for the next job, but no checks are selected until you pick them — each new job starts blank.</p>
   <figure><img src="help/xo-edit-list.png" alt="Daily duties in edit mode with text boxes and Add task"></figure>
 
   <h3>Operations notes and sending</h3>
   <figure><img src="help/xo-operations.png" alt="Operations notes as bullets with email, print, copy and clear buttons"></figure>
   <ul>
     <li>Notes are bullets. <b>Enter</b> starts a new bullet; Enter on an empty bullet ends the list.</li>
-    <li><b>Email to</b> is filled in with pdreports@bonnettsenergy.com. Add more addresses with <b>;</b> or <b>,</b>. (With the Windows Share box you pick the person there.)</li>
-    <li><span class="key">Email PDF</span> makes the XO notes PDF (same layout as the printout) and attaches it. On most Windows PCs the Windows <b>Share</b> box opens: pick <b>Outlook</b> or <b>Mail</b>. The subject is copied for you, and the email body has the same wording, so click the subject line and press <b>Ctrl+V</b>. If it doesn't, the PDF is saved to your <b>Downloads</b> and an email opens with the subject filled in; drag the PDF into it. To always use your email app (for example classic Outlook) instead of the Share box, set <b>More → Email PDF</b> to <b>Email app</b>.</li>
+    <li><b>Email to</b> is filled in with pdreports@bonnettsenergy.com. Add more addresses with <b>;</b> or <b>,</b>.</li>
+    <li><span class="key">Email PDF</span> makes the XO notes PDF (same layout as the printout), saves it to your <b>Downloads</b>, copies the subject, and opens an email with the subject already filled in. Drag the PDF into it; the subject is on your clipboard if the subject box needs it too (Ctrl+V).</li>
     <li><span class="key">Email as text</span> opens your email app with the notes typed out in the email, no attachment.</li>
     <li><span class="key">Print / Save PDF</span> prints the notes on one page with the Boreal logo. To make a PDF, pick <b>Save as PDF</b> or <b>Microsoft Print to PDF</b> as the printer. The file name is already set to the email subject.</li>
     <li><span class="key">Copy notes</span> copies the notes as text, if the email button doesn't open your email app.</li>
@@ -182,7 +183,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
     <tr><td>Restore</td><td>Paste a backup to load it. <b>This replaces everything</b> on this PC's board.</td></tr>
     <tr><td>New job…</td><td>Starts a fresh job. See below.</td></tr>
     <tr><td>Help</td><td>Opens this page.</td></tr>
-    <tr><td>Email PDF</td><td><b>Share box</b> uses the Windows Share box (PDF attached for you). <b>Email app</b> saves the PDF to Downloads and opens a new email in the PC's default email app, such as classic Outlook, with To and subject filled in; drag the PDF in. To make classic Outlook the default: Windows Settings → Apps → Default apps → Email (or MAILTO) → Outlook, and turn off the New Outlook switch in Outlook.</td></tr>
+    <tr><td>Shift</td><td><b>Auto</b> switches Days/Nights by itself at the time set beside it (and 12 hours later); the Days/Nights buttons lock while Auto is on. <b>Manual</b> leaves switching to the Days/Nights button, same as before.</td></tr>
     <tr><td>Tabs</td><td><b>Top</b> puts the tabs in a row under the top bar. <b>Side</b> stacks them down the left side. Each PC remembers its choice.</td></tr>
     <tr><td>Theme</td><td><b>Match PC</b> (the default) follows the PC's light or dark setting. <b>Light</b> or <b>Dark</b> keeps it that way on this PC no matter what.</td></tr>
     <tr><td>Screen size</td><td>Makes everything smaller or bigger (60% to 130%), handy when White Board sits in a corner of the screen. Each PC remembers its own size. <b>Reset</b> goes back to 100%. Printouts and PDFs aren't affected.</td></tr>
