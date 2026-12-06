@@ -101,7 +101,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   <p>Fill this in once at the start of a job. It stays until you start a <b>New job</b>.</p>
   <figure><img src="help/job-info.png" alt="Job Info tab with unit, company, pad and the packages and equipment list"></figure>
   <ul>
-    <li><b>Unit, Company, Pad</b> make up the email subject, for example "Unit 12 Example Energy Ltd. 14-22 Pad XO Notes".</li>
+    <li><b>Unit, Company, Pad</b> make up the email subject (and PDF file name — they're the same text), for example "Unit 12 Example Energy Ltd. 14-22 Pad XO Notes Days 2026-12-06".</li>
     <li><b>Packages &amp; equipment</b>: S/N or color for the lube package, latch package, injector, accumulator and sheaves, and an expiry date <b>if it has one</b>. <span class="key">+ Add equipment</span> adds a row; <b>✕</b> removes one.</li>
     <li>An expiry date <b>within 30 days turns red</b>, here and on the printed XO notes.</li>
     <li>Only items with an S/N or date filled in go on the XO notes.</li>
@@ -169,7 +169,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
     <li><b>Email to</b> is filled in with pdreports@bonnettsenergy.com. Add more addresses with <b>;</b> or <b>,</b>.</li>
     <li><span class="key">Email PDF</span> makes the XO notes PDF (same layout as the printout), saves it to your <b>Downloads</b> (or the folder you've chosen — see <b>PDF folder</b> in the <a href="#more">More menu</a>), copies the subject, and opens an email with the recipient and subject already filled in. Drag the PDF into it; the subject is on your clipboard too if the subject box needs it (Ctrl+V).</li>
     <li><span class="key">Email as text</span> opens your email app with the notes typed out in the email, no attachment.</li>
-    <li><span class="key">Print / Save PDF</span> prints the notes on one page with the Boreal logo. To make a PDF, pick <b>Save as PDF</b> or <b>Microsoft Print to PDF</b> as the printer. The file name is already set to the email subject.</li>
+    <li><span class="key">Print / Save PDF</span> prints the notes on one page with the Boreal logo. To make a PDF, pick <b>Save as PDF</b> or <b>Microsoft Print to PDF</b> as the printer. The file name is already set to the email subject (now including the shift and date, so Days and Nights never overwrite each other's file).</li>
     <li><span class="key">Copy notes</span> copies the notes as text, if the email button doesn't open your email app.</li>
     <li><span class="key">Clear for next shift</span> resets this tab's stages, runs, checks and operations notes. Crew, job info, the Board and the other shift aren't touched.</li>
   </ul>

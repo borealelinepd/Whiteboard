@@ -659,7 +659,7 @@ const shiftStages=w=>SD().log.filter(e=>e.w===w.id);
 const remTot=()=>{const r=S.wells.map(rem).filter(x=>x!=='');return r.length?r.reduce((a,b)=>a+b,0):''};
 const rem=w=>{const t=parseInt(w.total,10);return isNaN(t)?'':Math.max(t-done(w),0)};
 const fmtD=d=>d?new Date(d+'T12:00').toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
-const subject=()=>[N(S).unit,N(S).company,N(S).pad].map(x=>(x||'').trim()).filter(Boolean).concat('XO Notes').join(' ');
+const subject=()=>[N(S).unit,N(S).company,N(S).pad].map(x=>(x||'').trim()).filter(Boolean).concat('XO Notes',SH[VS],new Date().toISOString().slice(0,10)).join(' ');
 function notesText(){const n=N(S),c=SD().checks,L=[];
   L.push('XO NOTES - '+today()+' - '+SH[VS]);
   L.push('Company: '+(n.company||''),'Pad: '+(n.pad||''),'Crew: '+(SD().crew||''),'');
@@ -734,7 +734,7 @@ async function makePdf(){
   const total=2+n*3,xref=len;let x=`xref\n0 ${total+1}\n0000000000 65535 f \n`;for(let i=1;i<=total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
   put(x+`trailer<</Size ${total+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
   const out=new Uint8Array(len);let o=0;for(const b of parts){out.set(b,o);o+=b.length}return out}
-const pdfName=()=>(subject()+' '+SH[VS]+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
+const pdfName=()=>subject().replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
 
 /* ---- PDF folder: optional File System Access API folder instead of Downloads ---- */
 const fsSupported=typeof window.showDirectoryPicker==='function';
