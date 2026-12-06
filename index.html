@@ -402,9 +402,13 @@ const shiftMode=()=>{try{return localStorage.getItem(SMKEY)||'manual'}catch(e){r
 const shiftTimeVal=()=>{try{return localStorage.getItem(STKEY)||'06:30'}catch(e){return '06:30'}};
 const autoShiftNow=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'')||[0,6,30];const start=(+m[1])*60+(+m[2]);const now=new Date();const mins=now.getHours()*60+now.getMinutes();const end=(start+720)%1440;
   const inFirst=start<=end?(mins>=start&&mins<end):(mins>=start||mins<end);return inFirst?'D':'N'};
+const fmt12=mins=>{mins=((mins%1440)+1440)%1440;const h=Math.floor(mins/60),mm=mins%60;return `${((h+11)%12)+1}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const shiftTimesStr=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'')||[0,6,30];const start=(+m[1])*60+(+m[2]);return `${fmt12(start)} and ${fmt12(start+720)}`};
 const paintShiftMode=()=>{const m=shiftMode();document.querySelectorAll('#shiftModeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===m));
   $('shiftTime').hidden=m!=='auto';$('shiftSeg').querySelectorAll('button').forEach(b=>b.disabled=m==='auto');
-  $('shiftSeg').title=m==='auto'?'Shift changes automatically at the set time. Switch to Manual in More to change by hand.':'Current shift. New stages and runs get tagged with it.'};
+  const times=shiftTimesStr(shiftTimeVal());
+  $('shiftTime').title='Pick one changeover time — the other shift change (12 hours later) is set automatically. Currently switches at '+times+'.';
+  $('shiftSeg').title=m==='auto'?'Shift switches automatically at '+times+'. Switch to Manual to change by hand.':'Current shift. New stages and runs get tagged with it.'};
 const setTabs=(t,save=true)=>{t=t==='side'?'side':'top';document.documentElement.classList.toggle('tabs-side',t==='side');
   document.querySelectorAll('#tabSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tp===t));if(save)try{localStorage.setItem(PKEY,t)}catch(e){}};
 try{setTabs(localStorage.getItem(PKEY)||'top',false)}catch(e){}
@@ -574,7 +578,7 @@ $('more').onclick=()=>{$('moreBody').innerHTML='';$('dlgMore').showModal()};
 $('tabSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTabs(b.dataset.tp)};
 try{setTabs(localStorage.getItem(PKEY)||'top',false)}catch(e){}
 $('shiftModeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem(SMKEY,b.dataset.sm)}catch(x){}paintShiftMode();checkAutoShift()};
-$('shiftTime').addEventListener('change',()=>{try{localStorage.setItem(STKEY,$('shiftTime').value||'06:30')}catch(e){}checkAutoShift()});
+$('shiftTime').addEventListener('change',()=>{try{localStorage.setItem(STKEY,$('shiftTime').value||'06:30')}catch(e){}paintShiftMode();checkAutoShift()});
 paintShiftMode();
 const checkAutoShift=()=>{if(shiftMode()!=='auto')return;const want=autoShiftNow(shiftTimeVal());if(S.shift!==want){change(()=>S.shift=want);toast('Auto-switched to '+SH[want])}};
 checkAutoShift();
