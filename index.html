@@ -178,9 +178,6 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 .rempill{margin-left:auto;background:var(--greenBg);color:var(--green)}
 .pill{background:var(--blueBg);color:var(--blue);border-radius:10px;padding:6px 12px;font-size:14px}
 .pill b{font-size:22px;margin-left:4px;font-variant-numeric:tabular-nums}
-.runpill{display:inline-flex;align-items:center;gap:2px}
-.runpill b{margin:0 2px}
-.rm{width:24px;min-height:24px;padding:0;font-size:15px;line-height:1;border:1px solid var(--blue);background:var(--board);color:var(--blue);border-radius:6px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .form label{font-size:13px;color:var(--mute);display:grid;gap:3px}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px}
@@ -239,9 +236,10 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
   <div class="bar">
     <div class="brand"><h1>White Board</h1><span class="date" id="date"></span></div>
     <div class="seg" id="shiftSeg" title="Current shift. New stages and runs get tagged with it."><button data-shift="D"><span class="ic">☀ </span>Days</button><button data-shift="N"><span class="ic">☾ </span>Nights</button></div>
+    <div class="seg thseg" id="shiftModeSeg" title="Auto switches Days/Nights by itself at the time set here (and 12 hours later). Manual uses the buttons."><button type="button" data-sm="auto">Auto</button><button type="button" data-sm="manual">Manual</button></div>
+    <input type="time" id="shiftTime" title="Time of day the shift changes (and 12 hours later)" style="max-width:92px">
     <div class="tools">
       <button id="installBtn" class="inst" hidden title="Install White Board on this PC">⬇<span class="lg"> Install</span></button>
-      <button id="undo" title="Undo last change (Ctrl+Z)" aria-label="Undo">↶<span class="lg"> Undo</span></button>
       <button id="newday">New day</button>
       <button id="more" title="More" aria-label="More">⋯<span class="lg"> More</span></button>
     </div>
@@ -262,7 +260,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 
   <section class="card" aria-labelledby="h-wells">
     <div class="head">
-      <h2 id="h-wells">Wells</h2><span class="sp"></span>
+      <h2 id="h-wells">Wells</h2><span class="lbl" title="Adding a stage already adds +1 run on checked equipment in the run counter above. You don't need to also press +1 run for it.">ⓘ Stage = +1 run already</span><span class="sp"></span>
       <span class="lbl">Number of wells</span>
       <div class="step"><button id="wDown" aria-label="Fewer wells">−</button><b id="wCount">0</b><button id="wUp" aria-label="More wells">+</button></div>
     </div>
@@ -299,7 +297,7 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
     <div class="head"><h2 id="nTitle">This shift</h2><span class="sp"></span><span class="lbl" id="nShiftLbl"></span></div>
     <label class="lbl" style="margin-bottom:10px">Crew <input data-n="crew" data-ps style="max-width:320px" aria-label="Crew on this shift"></label>
     <table class="sum"><thead><tr><th>Well</th><th>This shift</th><th class="r">Total stages</th><th class="r">Completed</th><th class="r">Remaining</th></tr></thead><tbody id="nWells"></tbody></table>
-    <div class="shiftbar" style="margin:10px 0 0"><span class="pill">Stages<b id="nStages">0</b></span><span class="pill runpill">Runs<button id="runMoveDn" class="rm" aria-label="Move one run out of this shift">−</button><b id="nRuns">0</b><button id="runMoveUp" class="rm" aria-label="Move one run into this shift">+</button></span><span class="pill rempill" id="nRemBox">Total remaining<b id="nRem">0</b></span></div>
+    <div class="shiftbar" style="margin:10px 0 0"><span class="pill">Stages<b id="nStages">0</b></span><span class="pill rempill" id="nRemBox">Total remaining<b id="nRem">0</b></span></div>
     <p class="hint">This shift fills in from the Board, but you can edit it — type the stage numbers that belong here (comma-separated) and the others move to the other shift. Handy if a crew change didn't get selected in time. Completed is the highest stage number done on that well. Remaining is total stages minus completed. Total stages is kept with the well.</p>
   </section>
   <section class="card">
@@ -357,9 +355,9 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 <dialog id="dlgMore"><h2>More</h2>
   <div class="row" style="justify-content:flex-start"><button id="showHist">Past days</button><button id="exp">Backup (copy)</button><button id="imp">Restore</button><button id="newjob" class="danger">New job…</button><a class="mail" href="help.html" target="_blank" rel="noopener" style="min-height:40px">Help</a></div>
   <div class="zoomrow"><label for="zoom">Screen size</label><button type="button" id="zDown" aria-label="Smaller">A−</button><input type="range" id="zoom" min="60" max="130" step="5" value="100"><button type="button" id="zUp" aria-label="Bigger">A+</button><b id="zVal">100%</b><button type="button" id="zReset" class="mini">Reset</button></div>
-  <div class="zoomrow"><label>Shift</label><div class="seg thseg" id="shiftModeSeg"><button type="button" data-sm="auto">Auto</button><button type="button" data-sm="manual">Manual</button></div><input type="time" id="shiftTime" title="Time of day the shift changes (and 12 hours later)" style="max-width:110px"></div>
   <div class="zoomrow"><label>Tabs</label><div class="seg thseg" id="tabSeg"><button type="button" data-tp="top">Top</button><button type="button" data-tp="side">Side</button></div></div>
   <div class="zoomrow"><label>Theme</label><div class="seg thseg" id="themeSeg"><button type="button" data-th="">Match PC</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+  <div class="zoomrow" id="pdfFolderRow"><label>PDF folder</label><span id="pdfFolderName" class="hint" style="flex:1;margin:0"></span><button type="button" id="pdfFolderPick" class="mini">Choose…</button><button type="button" id="pdfFolderClear" class="mini" hidden>Use Downloads</button></div>
   <div id="moreBody" style="margin-top:10px"></div>
   <div class="row"><button id="mClose">Close</button></div>
 </dialog>
@@ -483,7 +481,6 @@ function render(){
   $('sumD').textContent=S.wells.reduce((a,w)=>a+cnt(w.stages.filter(s=>s.shift==='D')),0);$('sumN').textContent=S.wells.reduce((a,w)=>a+cnt(w.stages.filter(s=>s.shift==='N')),0);
   document.querySelectorAll('[data-shift]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shift===S.shift));
   renderNotes();
-  $('undo').disabled=!undo.length;
 }
 
 /* equipment */
@@ -564,8 +561,8 @@ $('jNo').onclick=()=>$('dlgJob').close();
 $('jYes').onclick=()=>{const keep=$('jKeepCounts').checked;
   change(()=>{const f=fresh();S.wells=f.wells;S.history=[];const names=(S.notes.jobEq||[]).map(e=>({id:uid(),name:e.name,sn:'',exp:''}));S.notes={jobEq:names,pkgMoved:true,injMoved:true};norm();migrateLog();S.equipment.forEach(e=>{if(!keep)e.count=0;e.serial='';e.note=''});S.lists.weekly.forEach(x=>x.active=false);S.lists.daily.forEach(x=>x.active=false)});
   fillNotes();$('dlgJob').close();toast('New job started')};
-$('undo').onclick=()=>{const p=undo.pop();if(!p)return;S=JSON.parse(p);save();render();fillNotes();toast('Undone')};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('undo').click()}});
+const doUndo=()=>{const p=undo.pop();if(!p)return toast('Nothing to undo');S=JSON.parse(p);save();render();fillNotes();toast('Undone')};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}});
 
 /* summary */
 const summary=()=>[today(),...S.wells.map(w=>`${w.name}: ${cnt(w.stages)} stage(s) (D ${cnt(w.stages.filter(s=>s.shift==='D'))} / N ${cnt(w.stages.filter(s=>s.shift==='N'))})${cnt(w.stages)?' - '+w.stages.map(s=>s.num+(s.note?' ('+s.note+')':'')).join(', '):''}`),'Total stages: '+S.wells.reduce((a,w)=>a+cnt(w.stages),0)].join('\n');
@@ -601,8 +598,6 @@ document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{if(S.shift!=
 /* notes */
 const N=S=>S.notes;const SD=()=>S.notes.sh[VS];
 const otherShift=k=>k==='D'?'N':'D';
-$('runMoveDn').onclick=()=>{if(SD().runs<=0)return toast('No runs to move');const o=otherShift(VS);change(()=>{SD().runs--;shD(o).runs++});toast('Moved 1 run to '+SH[o])};
-$('runMoveUp').onclick=()=>{const o=otherShift(VS);if(shD(o).runs<=0)return toast('No runs on '+SH[o]+' to move');change(()=>{shD(o).runs--;SD().runs++});toast('Moved 1 run from '+SH[o])};
 const editing={weekly:false,daily:false};
 function renderChecks(){[['weekly','cWeekly'],['daily','cDaily']].forEach(([k,id])=>{const L=S.lists[k];
   document.querySelector(`[data-edit=${k}]`).setAttribute('aria-pressed',editing[k]);document.querySelector(`[data-edit=${k}]`).textContent=editing[k]?'Done':'Edit list';
@@ -666,7 +661,7 @@ function notesText(){const n=N(S),c=SD().checks,L=[];
   L.push('Company: '+(n.company||''),'Pad: '+(n.pad||''),'Crew: '+(SD().crew||''),'');
   L.push('Unit: '+(n.unit||'')+'    Trailer: '+(n.trailer||''));
   (n.jobEq||[]).forEach(e=>{if(e.sn||e.exp)L.push(e.name+': '+(e.sn||'-')+(e.exp?' (exp '+fmtD(e.exp)+')':''))});L.push('');
-  L.push('STAGES - '+SH[VS]+': '+S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0)+'    RUNS: '+SD().runs+(remTot()!==''?'    TOTAL REMAINING: '+remTot():''));
+  L.push('STAGES - '+SH[VS]+': '+S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0)+(remTot()!==''?'    TOTAL REMAINING: '+remTot():''));
   S.wells.forEach(w=>{const st=shiftStages(w);L.push(w.name+(w.color?' ('+(WCOLORS.find(c=>c[0]===w.color)||['',''])[1]+')':'')+': this shift '+(st.length?st.map(s=>s.num+(s.note?' ('+s.note+')':'')).join(', '):'none')+' | completed '+done(w)+(w.total?' of '+w.total+' | remaining '+rem(w):''))});
   L.push('','WEEKLY CHECKS');S.lists.weekly.filter(x=>x.active).forEach(x=>L.push((c[x.id]?'[x] ':'[ ] ')+x.t));
   L.push('','DAILY DUTIES');S.lists.daily.filter(x=>x.active).forEach(x=>L.push((c[x.id]?'[x] ':'[ ] ')+x.t));
@@ -675,8 +670,7 @@ function notesText(){const n=N(S),c=SD().checks,L=[];
 function renderNotes(){const tb=$('nWells');if(!tb)return;
   $('nTitle').textContent=SH[VS]+' shift';$('opsTitle').textContent=SH[VS]+' operations';$('nShiftLbl').textContent=SH[VS]+' · '+today();
   $('nStages').textContent=S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0);
-  $('nRuns').textContent=SD().runs;{const t=remTot();$('nRem').textContent=t;$('nRemBox').hidden=t===''}
-  $('runMoveDn').title='Move one run from '+SH[VS]+' to '+SH[otherShift(VS)];$('runMoveUp').title='Move one run from '+SH[otherShift(VS)]+' to '+SH[VS];
+  {const t=remTot();$('nRem').textContent=t;$('nRemBox').hidden=t===''}
   const af=document.activeElement,skip=af&&(af.dataset.wt!=null||af.dataset.ws!=null);
   if(!skip)tb.innerHTML=S.wells.map((w,i)=>{const st=shiftStages(w);return`<tr><td>${wChip(w)}</td><td><input class="shstg" data-ws="${i}" value="${esc(st.map(s=>s.num).join(', '))}" placeholder="—" aria-label="This shift stages, ${esc(w.name)}"></td><td class="r"><input data-wt="${i}" value="${esc(w.total||'')}" inputmode="numeric" aria-label="Total stages ${esc(w.name)}"></td><td class="r">${done(w)}</td><td class="r"><b>${rem(w)}</b></td></tr>`}).join('');
   const sub=subject();$('subj').textContent='Subject: '+sub;
@@ -695,7 +689,7 @@ function buildDoc(){const n=N(S),c=SD().checks,e=esc,box=v=>v?'☒':'☐';
   ${eq.length?`<h2>Packages &amp; equipment</h2><table><tr><th>Item</th><th>S/N or Color</th><th>Expiry</th></tr>${eq.map(x=>`<tr><td>${e(x.name)}</td><td>${e(x.sn)}</td><td class="${dueSoon(x.exp)?'ex':''}">${e(fmtD(x.exp))}</td></tr>`).join('')}</table>`:''}
   <h2>Wells</h2><table><tr><th>Well</th><th>This shift</th><th class="r">Total stages</th><th class="r">Completed</th><th class="r">Remaining</th></tr>
   ${S.wells.map(w=>{const st=shiftStages(w);return`<tr><td>${chip(w)}</td><td>${st.length?st.map(x=>e(x.num)+(x.note?' ('+e(x.note)+')':'')).join(', '):'—'}</td><td class="r">${e(w.total||'')}</td><td class="r">${done(w)}</td><td class="r"><b>${rem(w)}</b></td></tr>`}).join('')}</table>
-  <div class="tot"><div>Stages this shift<b>${S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0)}</b></div><div>Runs this shift<b>${SD().runs}</b></div>${remTot()!==''?`<div class="rt">Total remaining<b>${remTot()}</b></div>`:''}</div>
+  <div class="tot"><div>Stages this shift<b>${S.wells.reduce((a,w)=>a+cnt(shiftStages(w)),0)}</b></div>${remTot()!==''?`<div class="rt">Total remaining<b>${remTot()}</b></div>`:''}</div>
   <h2>Checks</h2><div class="cols"><div><b>Weekly checks</b>${S.lists.weekly.filter(x=>x.active).map(x=>`<div class="ck"><span>${box(c[x.id])}</span><span>${e(x.t)}</span></div>`).join('')}</div>
   <div><b>Daily duties</b>${S.lists.daily.filter(x=>x.active).map(x=>`<div class="ck"><span>${box(c[x.id])}</span><span>${e(x.t)}</span></div>`).join('')}</div></div>
   <h2>Operations</h2>${ops.length?`<ul>${ops.map(o=>`<li>${e(o.replace(/^•\s*/,''))}</li>`).join('')}</ul>`:'<p>-</p>'}`}
@@ -737,10 +731,34 @@ async function makePdf(){
   put(x+`trailer<</Size ${total+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
   const out=new Uint8Array(len);let o=0;for(const b of parts){out.set(b,o);o+=b.length}return out}
 const pdfName=()=>(subject()+' '+SH[VS]+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
-$('nPdfMail').onclick=async()=>{const b=$('nPdfMail');const subj=subject();let copied=false;try{await navigator.clipboard.writeText(subj);copied=true}catch(e){}
+
+/* ---- PDF folder: optional File System Access API folder instead of Downloads ---- */
+const fsSupported=typeof window.showDirectoryPicker==='function';
+const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('whiteboard-fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('handles');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbGet=k=>idbOpen().then(db=>new Promise((res,rej)=>{const rq=db.transaction('handles','readonly').objectStore('handles').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)}));
+const idbSet=(k,v)=>idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}));
+const idbDel=k=>idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').delete(k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}));
+let pdfDirHandle=null;
+const paintPdfFolder=()=>{$('pdfFolderName').textContent=pdfDirHandle?pdfDirHandle.name:'Downloads (default)';$('pdfFolderClear').hidden=!pdfDirHandle};
+if(!fsSupported){$('pdfFolderRow').hidden=true}
+else{idbGet('pdfFolder').then(h=>{pdfDirHandle=h||null;paintPdfFolder()}).catch(()=>paintPdfFolder());
+  $('pdfFolderPick').onclick=async()=>{try{const h=await window.showDirectoryPicker({id:'whiteboard-pdf',mode:'readwrite'});pdfDirHandle=h;await idbSet('pdfFolder',h);paintPdfFolder();toast('PDFs will save to '+h.name)}catch(e){if(e.name!=='AbortError')toast('Could not set that folder')}};
+  $('pdfFolderClear').onclick=async()=>{pdfDirHandle=null;try{await idbDel('pdfFolder')}catch(e){}paintPdfFolder();toast('PDFs will save to Downloads again')};}
+
+$('nPdfMail').onclick=async()=>{const b=$('nPdfMail');const subj=subject();
+  let useFolder=false;
+  if(pdfDirHandle){try{let perm=await pdfDirHandle.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await pdfDirHandle.requestPermission({mode:'readwrite'});useFolder=perm==='granted'}catch(e){useFolder=false}}
+  let copied=false;try{await navigator.clipboard.writeText(subj);copied=true}catch(e){}
   b.disabled=true;b.textContent='Making PDF…';
   try{const bytes=await makePdf();const file=new File([bytes],pdfName(),{type:'application/pdf'});
     const body=subj;
+    if(useFolder){
+      try{const fh=await pdfDirHandle.getFileHandle(file.name,{create:true});const w=await fh.createWritable();await w.write(bytes);await w.close();
+        setTimeout(()=>{location.href='mailto:'+toList(N(S).to)+'?subject='+encodeURIComponent(subject())+'&body='+encodeURIComponent(body)},400);
+        toast('PDF saved to '+pdfDirHandle.name+' ('+file.name+'). Subject copied'+(copied?'':' (copy blocked)')+' — drag it into the email.',7000);
+        return;
+      }catch(e){/* fall through to Downloads below */}
+    }
     const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     setTimeout(()=>{location.href='mailto:'+toList(N(S).to)+'?subject='+encodeURIComponent(subject())+'&body='+encodeURIComponent(body)},600);
     toast('PDF saved to Downloads ('+file.name+'). Subject copied'+(copied?'':' (copy blocked)')+' — drag it into the email.',7000);

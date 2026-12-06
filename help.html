@@ -75,24 +75,25 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   <figure class="small"><img src="help/shift-switch.png" alt="Days and Nights switch with Days selected in yellow"></figure>
   <p>This is the most important button in the app. It tells White Board <b>which crew is working right now</b>. Yellow <span class="key days">☀ Days</span> means day shift; blue <span class="key nights">☾ Nights</span> means night shift.</p>
   <p>Every stage you add and every <span class="key">+1 run</span> you press is tagged with the shift that's selected. That's how the Days XO and Nights XO tabs know which stages and runs belong to which crew.</p>
-  <p><b>Auto or Manual</b> (More → <b>Shift</b>): in <b>Auto</b>, White Board switches Days/Nights by itself at a time you set (default 6:30, and 12 hours later), and the Days/Nights buttons are locked since the time does the switching. In <b>Manual</b>, nothing changes by itself — you press the button yourself at crew change, same as before.</p>
-  <div class="warn"><b>Crew change not at the set time?</b> Switch <b>More → Shift</b> to <b>Manual</b> and press the button by hand. In Manual, if nights forgets to switch, their stages get counted on the Days XO notes. Each stage shows a small <b>D</b> or <b>N</b> tag so you can check.</div>
+  <p><b>Auto or Manual</b>, beside the Days/Nights switch in the top bar: in <b>Auto</b>, White Board switches Days/Nights by itself at a time you set (default 6:30, and 12 hours later), and the Days/Nights buttons are locked since the time does the switching. In <b>Manual</b>, nothing changes by itself — you press the button yourself at crew change, same as before.</p>
+  <div class="warn"><b>Crew change not at the set time?</b> Switch to <b>Manual</b> beside the Days/Nights switch and press the button by hand. In Manual, if nights forgets to switch, their stages get counted on the Days XO notes. Each stage shows a small <b>D</b> or <b>N</b> tag so you can check.</div>
   <figure><img src="help/header-nights.png" alt="Top bar with Nights selected in blue"><figcaption>Nights selected: the switch turns blue.</figcaption></figure>
   <p>Got a stage on the wrong shift? Tap the stage on the Board, pick the right <b>Shift</b>, and <b>Save</b>. The stage moves to that shift's XO notes and its D / N tag changes.</p>
 </section>
 
 <section id="bar">
   <h2>The top bar</h2>
-  <figure><img src="help/header-days.png" alt="Top bar with Days selected, Install, Undo, New day and More"></figure>
+  <figure><img src="help/header-days.png" alt="Top bar with Days selected, Auto/Manual, New day and More"></figure>
   <table>
     <tr><th>Button</th><th>What it does</th></tr>
     <tr><td>Job Info · Board · Days XO · Nights XO</td><td>The four tabs, under the top bar or down the left side (see <b>Tabs</b> in the <a href="#more">More menu</a>). The app opens on whichever tab you used last.</td></tr>
     <tr><td><span class="key days">Days</span> <span class="key nights">Nights</span></td><td>Current shift. See <a href="#shift">Days / Nights</a> above.</td></tr>
+    <tr><td><span class="key">Auto</span> <span class="key">Manual</span></td><td>Switches how the Days/Nights shift changes. See <a href="#shift">Days / Nights</a> above.</td></tr>
     <tr><td><span class="key">⬇ Install</span></td><td>Installs White Board on the PC. Hidden once you're using the installed app.</td></tr>
-    <tr><td><span class="key">↶ Undo</span></td><td>Takes back the last change. Press again to go back further. Also <b>Ctrl+Z</b>. Undo history is lost when the app is closed.</td></tr>
     <tr><td><span class="key">New day</span></td><td>Clears today's stages from the Board at the start of a new ticket day. See <a href="#routine">Shift routine</a>.</td></tr>
     <tr><td><span class="key">⋯ More</span></td><td>Past days, Backup, Restore, New job and this Help page. See <a href="#more">More menu</a>.</td></tr>
   </table>
+  <p><b>Undo</b>: press <b>Ctrl+Z</b> to take back the last change (works anywhere outside a text box). Undo history is lost when the app is closed.</p>
 </section>
 
 <section id="job">
@@ -124,6 +125,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 
   <h3>Wells</h3>
   <figure><img src="help/wells.png" alt="Four coloured well columns with stages"></figure>
+  <p>The ⓘ note beside the heading is a reminder: adding a stage already adds +1 run on whatever's ticked in the run counter above, so there's no need to also press +1 run for it.</p>
   <ul>
     <li><b>Number of wells</b> <span class="key">−</span> <span class="key">+</span> sets how many columns there are. Removing a well asks first if it has stages.</li>
     <li>Click the <b>well name</b> at the top of a column to change the name or pick the <b>well colour</b> (same colours as the Boreal Notes workbook). The colour shows on the XO notes too.</li>
@@ -148,7 +150,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   <figure><img src="help/xo-shift.png" alt="Days shift summary with stages, runs and wells table"></figure>
   <ul>
     <li><b>Crew</b>: each shift keeps its own crew names.</li>
-    <li><b>Stages</b> and <b>Runs</b>: this shift's totals. The small <span class="key">−</span> <span class="key">+</span> beside Runs move one run to or from the other shift, for a run logged on the wrong side of a crew change.</li>
+    <li><b>Stages</b> and <b>Total remaining</b>: this shift's totals.</li>
     <li><b>This shift</b> fills in from the Board, but you can also type directly into it: enter the stage numbers (comma-separated) that belong on this shift and the rest move to the other shift. Handy if the Days/Nights switch didn't get pressed at the actual crew change.</li>
     <li><b>Total stages</b>: type it once per well. Both XO tabs share it.</li>
     <li><b>Completed</b> is the highest stage number done. <b>Remaining</b> = total stages − completed.</li>
@@ -165,7 +167,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   <ul>
     <li>Notes are bullets. <b>Enter</b> starts a new bullet; Enter on an empty bullet ends the list.</li>
     <li><b>Email to</b> is filled in with pdreports@bonnettsenergy.com. Add more addresses with <b>;</b> or <b>,</b>.</li>
-    <li><span class="key">Email PDF</span> makes the XO notes PDF (same layout as the printout), saves it to your <b>Downloads</b>, copies the subject, and opens an email with the subject already filled in. Drag the PDF into it; the subject is on your clipboard if the subject box needs it too (Ctrl+V).</li>
+    <li><span class="key">Email PDF</span> makes the XO notes PDF (same layout as the printout), saves it to your <b>Downloads</b> (or the folder you've chosen — see <b>PDF folder</b> in the <a href="#more">More menu</a>), copies the subject, and opens an email with the subject already filled in. Drag the PDF into it; the subject is on your clipboard if the subject box needs it too (Ctrl+V).</li>
     <li><span class="key">Email as text</span> opens your email app with the notes typed out in the email, no attachment.</li>
     <li><span class="key">Print / Save PDF</span> prints the notes on one page with the Boreal logo. To make a PDF, pick <b>Save as PDF</b> or <b>Microsoft Print to PDF</b> as the printer. The file name is already set to the email subject.</li>
     <li><span class="key">Copy notes</span> copies the notes as text, if the email button doesn't open your email app.</li>
@@ -184,15 +186,16 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
     <tr><td>Restore</td><td>Paste a backup to load it. <b>This replaces everything</b> on this PC's board.</td></tr>
     <tr><td>New job…</td><td>Starts a fresh job. See below.</td></tr>
     <tr><td>Help</td><td>Opens this page.</td></tr>
-    <tr><td>Shift</td><td><b>Auto</b> switches Days/Nights by itself at the time set beside it (and 12 hours later); the Days/Nights buttons lock while Auto is on. <b>Manual</b> leaves switching to the Days/Nights button, same as before.</td></tr>
     <tr><td>Tabs</td><td><b>Top</b> puts the tabs in a row under the top bar. <b>Side</b> stacks them down the left side. Each PC remembers its choice.</td></tr>
     <tr><td>Theme</td><td><b>Match PC</b> (the default) follows the PC's light or dark setting. <b>Light</b> or <b>Dark</b> keeps it that way on this PC no matter what.</td></tr>
     <tr><td>Screen size</td><td>Makes everything smaller or bigger (60% to 130%), handy when White Board sits in a corner of the screen. Each PC remembers its own size. <b>Reset</b> goes back to 100%. Printouts and PDFs aren't affected.</td></tr>
+    <tr><td>PDF folder</td><td><span class="key">Choose…</span> picks a folder on this PC that <b>Email PDF</b> saves straight into, instead of the browser's shared Downloads folder. <span class="key">Use Downloads</span> clears the choice. Each PC remembers its own folder. Only shows up in browsers that support it.</td></tr>
   </table>
+  <p>The <b>Auto / Manual</b> shift switch has moved up beside the Days/Nights buttons in the top bar — see <a href="#shift">Days / Nights</a> above.</p>
   <h3>New job</h3>
   <figure class="small"><img src="help/new-job.png" alt="Start a new job window with Keep equipment run counts option"></figure>
   <p>Clears the wells, stages, total stages, well colours, job info, S/Ns and expiry dates, both XO notes and past days. The equipment list and the check lists stay. Run counts go to 0 unless you tick <b>Keep equipment run counts</b>.</p>
-  <div class="warn"><b>Send tool runs first.</b>Use <span class="key">Email Tech</span> on the Board before starting a new job. Undo can bring the old job back, but only until the app is closed.</div>
+  <div class="warn"><b>Send tool runs first.</b>Use <span class="key">Email Tech</span> on the Board before starting a new job. Ctrl+Z can bring the old job back, but only until the app is closed.</div>
 </section>
 
 <section id="routine">
