@@ -752,9 +752,18 @@ else{idbGet('pdfFolder').then(h=>{pdfDirHandle=h||null;paintPdfFolder()}).catch(
 $('nPdfMail').onclick=async()=>{const b=$('nPdfMail');const subj=subject();
   let useFolder=false;
   if(pdfDirHandle){try{let perm=await pdfDirHandle.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await pdfDirHandle.requestPermission({mode:'readwrite'});useFolder=perm==='granted'}catch(e){useFolder=false}}
-  let copied=false;try{await navigator.clipboard.writeText(subj);copied=true}catch(e){}
   b.disabled=true;b.textContent='Making PDF…';
   try{const bytes=await makePdf();const file=new File([bytes],pdfName(),{type:'application/pdf'});
+    let canShareFile=false;try{canShareFile=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){canShareFile=false}
+    if(canShareFile){
+      try{
+        await navigator.share({files:[file],title:subj,text:subj});
+        if(useFolder){try{const fh=await pdfDirHandle.getFileHandle(file.name,{create:true});const w=await fh.createWritable();await w.write(bytes);await w.close()}catch(e){}}
+        toast('Sent to the share menu with the PDF attached — pick Mail or Outlook there to finish sending it.',7000);
+        return;
+      }catch(e){if(e&&e.name==='AbortError'){toast('Cancelled.');return}/* no usable share target — fall through to the Downloads/mailto flow below */}
+    }
+    let copied=false;try{await navigator.clipboard.writeText(subj);copied=true}catch(e){}
     const body=subj;
     if(useFolder){
       try{const fh=await pdfDirHandle.getFileHandle(file.name,{create:true});const w=await fh.createWritable();await w.write(bytes);await w.close();
