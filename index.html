@@ -232,6 +232,10 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 </style>
 </head>
 <body>
+<div id="moved" style="background:#ffd84d;color:#13171c;padding:6px max(2vw,10px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:600 14px system-ui,sans-serif">
+  <span style="flex:1;min-width:200px">White Board has moved to whiteboard.borealpd.com. At shift change, click Move this board: it opens the new address with everything on this board.</span>
+  <button type="button" id="movego" style="min-height:34px;font:700 14px system-ui,sans-serif;padding:0 12px;border-radius:8px;border:1px solid #13171c;background:#13171c;color:#fff;cursor:pointer">Move this board</button>
+</div>
 <header class="top">
   <div class="bar">
     <div class="brand"><h1>White Board</h1><span class="date" id="date"></span></div>
@@ -365,6 +369,12 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 <div class="toast" id="toast" role="status"></div>
 <div id="printView" class="xo-doc" aria-hidden="true"></div>
 
+<script>
+// Moved to borealpd.com (Dec 2026). This old address keeps working and keeps its board.
+// Move this board opens the new address with every whiteboard.* setting from this PC in the address (#move=...).
+document.getElementById('movego').onclick=()=>{const keys={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^whiteboard\./.test(k))keys[k]=localStorage.getItem(k)}
+  location.href='https://whiteboard.borealpd.com/#move='+btoa(unescape(encodeURIComponent(JSON.stringify({app:'whiteboard',at:Date.now(),keys})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+</script>
 <script>
 {
 const KEY='whiteboard.v1';
