@@ -230,6 +230,20 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.lg,.ic,.date .dl{display:none}.date .ds{display:inline}.date{font-size:13px;padding:1px 6px}.top .seg{border-width:1px}.top .seg button{padding:0 7px}h1{font-size:18px}.bar{gap:6px}.top .seg button,.top .tools button{padding:0 8px}.tools{gap:4px}.total span{font-size:13px}.brand{margin-right:auto}}
 </style>
+<script>
+/* Board carried over from the old address (borealelinepd.github.io/whiteboard) by its "Move this board" button:
+   #move=<base64url JSON> holds every whiteboard.* setting saved on that PC. Saved here before the sign-in check,
+   so nothing is lost if the sign-in page opens first. */
+(function(){var m=location.hash.match(/^#move=([A-Za-z0-9_-]+)$/);if(!m)return;
+history.replaceState(null,"",location.pathname+location.search);
+try{var b=m[1].replace(/-/g,"+").replace(/_/g,"/");var j=JSON.parse(decodeURIComponent(escape(atob(b))));
+if(!j||j.app!=="whiteboard"||!j.keys||!(Date.now()-j.at<864e5)||typeof j.keys["whiteboard.v1"]!=="string")return;
+var cur=null;try{cur=JSON.parse(localStorage.getItem("whiteboard.v1"))}catch(e){}
+var used=cur&&((cur.history||[]).length||(cur.wells||[]).some(function(w){return (w.stages||[]).length})||(cur.equipment||[]).some(function(e){return e.count>0}));
+if(used&&!confirm("This PC already has a White Board here. Replace it with the board from the old address?"))return;
+Object.keys(j.keys).forEach(function(k){if(/^whiteboard\./.test(k)&&typeof j.keys[k]==="string")localStorage.setItem(k,j.keys[k])});
+sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -365,6 +379,8 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 <div class="toast" id="toast" role="status"></div>
 <div id="printView" class="xo-doc" aria-hidden="true"></div>
 
+<script>window.BOREAL_SIGNIN={signinPage:/-test\.borealpd\.com$/.test(location.hostname)?'https://test.borealpd.com/signin/':'https://borealpd.com/signin/',mount:'header.top .tools',test:/-test\.borealpd\.com$/.test(location.hostname)}</script>
+<script src="boreal-signin.js"></script>
 <script>
 {
 const KEY='whiteboard.v1';
@@ -779,6 +795,7 @@ fillNotes();
 try{const t=localStorage.getItem(KEY+'.tab');if(t==='D'||t==='N'||t==='job')document.querySelector('[data-tab='+t+']').click()}catch(e){}
 
 render();
+if(sessionStorage.getItem('whiteboard.moved')){sessionStorage.removeItem('whiteboard.moved');toast('Board moved from the old address. Install this version with the Install button at the top and use it from now on. Pick the PDF folder again under More if you used one.',12000)}
 setInterval(()=>{$('date').innerHTML=dateHtml();checkAutoShift()},10000);
 }
 </script>

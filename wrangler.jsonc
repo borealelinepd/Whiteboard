@@ -1,0 +1,12 @@
+// Cloudflare settings for White Board. Cloudflare reads this on every push to the branch it builds from (cloudflare).
+// White Board is plain files: Cloudflare just serves this folder. Board data stays on each PC (browser storage).
+{
+  "name": "whiteboard",
+  "compatibility_date": "2026-12-01",
+  // html_handling "none" keeps addresses as on GitHub Pages (help.html stays help.html); _redirects serves index.html for /.
+  "assets": { "directory": "./", "html_handling": "none" },
+  // whiteboard-test = test copy. whiteboard.borealpd.com is added at the switch.
+  "routes": [
+    { "pattern": "whiteboard-test.borealpd.com", "custom_domain": true }
+  ]
+}
