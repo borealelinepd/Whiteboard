@@ -8,5 +8,7 @@
   // whiteboard-test = test copy. whiteboard.borealpd.com is added at the switch.
   "routes": [
     { "pattern": "whiteboard-test.borealpd.com", "custom_domain": true }
-  ]
+  ],
+  // Pull request previews. A preview isn't on borealpd.com, so the Boreal sign-in can't work there.
+  "previews": {}
 }
