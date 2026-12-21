@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QC review</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Same colours and type as the board (index.html). Works in the small corner window and on a phone. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f3,#14181c);--board:light-dark(#ffffff,#1d232a);--ink:light-dark(#16202a,#e8edf2);--mute:light-dark(#5b6873,#9aa6b1);
+--line:light-dark(#d5dbe0,#33404b);--blue:light-dark(#1554c4,#6ea0ff);--blueBg:light-dark(#e6eefc,#1d2c47);--onBlue:light-dark(#fff,#0b1530);
+--green:light-dark(#137a3a,#5fd38a);--greenBg:light-dark(#e5f5ea,#183224);--red:light-dark(#c41f2e,#ff7a85);--amb:light-dark(#fff6d9,#3a2f10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2{font-family:Kalam,"Comic Sans MS",cursive;font-weight:700;margin:0;line-height:1.1}h1{font-size:22px;color:var(--blue)}h2{font-size:20px}h3{font-size:15px;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--board);border-radius:8px;min-height:44px;padding:0 14px}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:default}
+input,select{border:1px solid var(--line);background:var(--board);border-radius:8px;padding:8px 10px;min-height:44px;width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);color:var(--onBlue);border-color:var(--blue);font-weight:700}
+.go{background:light-dark(#137a3a,#1d8a48);color:#fff;border-color:transparent;font-weight:700;font-size:17px;min-height:50px;width:100%}
+header{position:sticky;top:0;z-index:5;background:var(--board);border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px}
+header .in,main{max-width:720px;margin:0 auto}header .in{display:flex;align-items:center;gap:10px}
+main{padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 0}.err{color:var(--red);font-weight:700;margin:8px 0 0}
+.qr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;padding:8px 12px;min-height:56px}
+.qr .m{flex:1;min-width:0}.qr small{display:block;color:var(--mute);font-size:13px}
+.tag{flex:none;font-size:13px;font-weight:700;border-radius:10px;padding:3px 9px;border:1px solid}
+.tag.ok{color:light-dark(#0f6631,#8fe3ae);background:var(--greenBg);border-color:light-dark(#8fd1a6,#2f6b47)}.tag.wait{color:#3d2a00;background:#ffd75e;border-color:#d9a400}.tag.none{color:#fff;background:#c41f2e;border-color:#c41f2e}
+.miss{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.miss b{margin-right:4px}
+summary{cursor:pointer;color:var(--mute);padding:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;margin-top:10px}label.f{font-size:14px;color:var(--mute);display:block}label.f>*{margin-top:3px;color:var(--ink)}
+.note{background:var(--amb);border:1px solid #d9a400;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:10px}
+dl{display:grid;grid-template-columns:minmax(110px,2fr) minmax(0,3fr);margin:6px 0 0}dt,dd{margin:0;padding:6px 0;border-top:1px solid var(--line)}dt{color:var(--mute);font-size:14px;padding-right:10px}dd{font-weight:700;overflow-wrap:anywhere}
+.ck{display:flex;gap:10px;border-top:1px solid var(--line);padding:8px 0}.ck .q{flex:1;font-size:15px}.ck .a{flex:none;font-weight:700;color:var(--green);max-width:38%;text-align:right}.ck .a.no{color:var(--red)}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:0 0 10px}
+.ph button{padding:0;overflow:hidden;aspect-ratio:4/3;background:var(--bg);min-height:0}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph .bad{color:var(--red);font-size:14px;font-weight:700}
+.sig{background:#fff;border:1px solid var(--line);border-radius:8px;height:90px;max-width:100%;display:block;margin-top:6px}
+.stamp{display:flex;gap:12px;align-items:center;border:2px solid var(--green);background:var(--greenBg);border-radius:12px;padding:12px 14px}
+.stamp .c{flex:none;width:42px;height:42px;border-radius:50%;background:light-dark(#137a3a,#1d8a48);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700}.stamp b{font-size:17px}.stamp small{display:block;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--board);color:var(--ink);padding:16px;width:min(420px,94vw);max-height:96vh}dialog::backdrop{background:rgba(0,0,0,.55)}
+#pin,.pin{font-size:26px;letter-spacing:.4em;text-align:center;-webkit-text-security:disc}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.keys button{font-size:20px;font-weight:700;min-height:46px}
+.row{display:flex;gap:8px;margin-top:10px}.row .go{flex:1}
+#big{width:96vw;max-width:1300px;padding:0;background:#000;border:0}#big img{display:block;width:100%;max-height:90vh;object-fit:contain}#big button{position:absolute;top:8px;right:8px;background:#fff;color:#111}
+</style>
+<script>try{const t=localStorage.getItem('whiteboard.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header><div class="in"><button type="button" id="back">‹ Board</button><h1 id="ttl">QC review</h1></div></header>
+<main id="main" aria-live="polite"><p class="card">Loading the QCs…</p></main>
+
+<dialog id="dlgSign" aria-labelledby="sgT"><form id="fSign" autocomplete="off">
+  <h2 id="sgT"></h2>
+  <p class="hint">Pick your name and enter your own PIN. Your PIN is your signature.</p>
+  <label class="f" style="margin-top:10px">Who's signing<select id="who"></select></label>
+  <label class="f" style="margin-top:10px">Your PIN<input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" data-1p-ignore data-lpignore="true"></label>
+  <div class="keys" id="keys"></div>
+  <p class="err" id="sgE" role="alert" hidden></p>
+  <div class="row"><button type="button" id="sgX">Cancel</button><button class="go" id="sgGo">Approve</button></div>
+</form></dialog>
+<dialog id="big" aria-label="Photo"><button type="button">Close</button><img alt=""></dialog>
+
+<script>window.BOREAL_SIGNIN={signinPage:/-test\.borealpd\.com$/.test(location.hostname)?'https://test.borealpd.com/signin/':'https://borealpd.com/signin/',mount:'header .in',test:/-test\.borealpd\.com$/.test(location.hostname)}</script>
+<script src="boreal-signin.js"></script>
+<script src="qc-board.js"></script>
+<script src="qc-form.js"></script>
+<script>
+{
+const {call, match, snapshot, base, wellKey, esc} = QCBoard, {FIELDS, Q, makePdf, shown, fname, fmtDate, fmtTime} = QCForm;
+const API = "https://api.borealpd.com/qc-review", $ = id => document.getElementById(id), main = $("main");
+const fromBoard = new URLSearchParams(location.search).get("from") === "board";
+let L = null, cur = null; // the list from the server; the QC that's open
+
+const when = t => t ? new Date(t).toLocaleString([], {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) : "";
+const whenLong = t => new Date(t).toLocaleString([], {year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"});
+const name = q => `${q.well || "No well"} · Stage ${q.stage || "?"}`;
+
+/* The board this QC belongs to. On the unit's own PC the board saved here is newer than the server's copy. */
+function boards() {
+  const list = L.boards.slice(), me = BorealSignin.user?.email;
+  try { const S = JSON.parse(localStorage.getItem("whiteboard.v1"));
+    if (S?.wells?.some(w => w.stages.length)) return [{...snapshot(S), unit: me}, ...list.filter(b => b.unit !== me)] } catch (e) {}
+  return list;
+}
+const boardFor = q => boards().find(b => b.unit === q.unit) || boards().find(b => b.unit === BorealSignin.user?.email) || null;
+
+/* ---------- the list ---------- */
+const row = q => `<button type="button" class="qr" data-id="${esc(q.id)}"><span class="m"><b>${esc(name(q))}</b><small>${esc([q.bha, q.client, "sent " + when(q.submittedAt)].filter(Boolean).join(" · "))}${q.signedAt && q.supName ? "<br>Approved by " + esc(q.supName) + " " + esc(when(q.signedAt)) : ""}</small></span><span class="tag ${q.signedAt ? "ok" : "wait"}">${q.signedAt ? "✓ QC" : q.ready ? "Wait" : "Sending"}</span></button>`;
+
+function showList(said = "") {
+  cur = null; $("ttl").textContent = "QC review"; $("back").textContent = fromBoard ? "‹ Board" : "‹ Apps";
+  const wait = L.qcs.filter(q => !q.signedAt), ok = L.qcs.filter(q => q.signedAt).reverse();
+  // Only from a full list of that unit's QCs: the unit's own, or what the server says about a supervisor's units.
+  const full = b => b.unit === BorealSignin.user?.email ? (L.me.unit ? L.qcs : null) : L.sent[b.unit];
+  const miss = boards().filter(full).map(b => ({b, w: match(b, full(b)).wells.filter(w => w.missing.length)})).filter(x => x.w.length);
+  main.innerHTML = (said ? `<p class="card" role="status">${esc(said)}</p>` : "") + pinCard()
+    + `<section class="card"><h2>Waiting for approval${wait.length ? ` (${wait.length})` : ""}</h2>${wait.length ? wait.map(row).join("") : `<p class="hint">Nothing is waiting. ${L.me.supervisor ? "QCs that name you as the supervisor show up here." : "QCs sent for this unit show up here."}</p>`}</section>`
+    + miss.map(({b, w}) => `<section class="card"><h2>Stages with no QC</h2><p class="hint">${esc([b.job?.unit && "Unit " + String(b.job.unit).replace(/^unit\s*/i, ""), b.job?.company, b.job?.pad].filter(Boolean).join(" · "))}</p>${w.map(x => `<div class="miss"><b>${esc(x.name)}</b>${x.missing.map(n => `<span class="tag none">${esc(n)}</span>`).join("")}</div>`).join("")}</section>`).join("")
+    + (ok.length ? `<section class="card"><details ${wait.length ? "" : "open"}><summary>Approved in the last 2 weeks (${ok.length})</summary>${ok.map(row).join("")}</details></section>` : "");
+}
+
+/* A supervisor picks their PIN on their own sign-in. */
+let pinOpen = false;
+function pinCard() {
+  if (!L.me.supervisor) return "";
+  if (L.me.hasPin && !pinOpen) return `<section class="card" style="display:flex;align-items:center;gap:10px"><span style="flex:1">Your signing PIN is set.</span><button type="button" data-pin>Change PIN</button></section>`;
+  return `<section class="card"><h2>${L.me.hasPin ? "Change your PIN" : "Pick your signing PIN"}</h2><p class="hint">Use 4 to 6 numbers. You enter it to approve a QC, here or on the unit's screen. It counts as your signature, so keep it to yourself.</p>
+    <form id="fPin" autocomplete="off"><div class="two" style="grid-template-columns:1fr 1fr"><label class="f">New PIN<input class="pin" id="p1" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="f">Same PIN again<input class="pin" id="p2" inputmode="numeric" maxlength="6" autocomplete="off"></label></div><p class="err" id="pE" role="alert" hidden></p><div class="row"><button class="primary">Save PIN</button></div></form></section>`;
+}
+main.addEventListener("submit", async e => {
+  e.preventDefault(); const a = $("p1").value.trim(), er = $("pE"), b = e.target.querySelector("button");
+  const no = !/^\d{4,6}$/.test(a) ? "Use 4 to 6 numbers." : a !== $("p2").value.trim() ? "The two PINs don't match." : "";
+  er.textContent = no; er.hidden = !no; if (no) return;
+  b.disabled = true;
+  try { await call("/pin", {pin: a}); L.me.hasPin = true; L.signers.forEach(s => { if (s.name === L.me.name) s.hasPin = true }); pinOpen = false; showList("Your PIN is saved.") }
+  catch (x) { er.textContent = x.message; er.hidden = false; b.disabled = false }
+});
+
+/* ---------- one QC ---------- */
+async function openQc(id) {
+  main.innerHTML = `<p class="card">Opening the QC…</p>`; $("back").textContent = "‹ QCs"; scrollTo(0, 0);
+  let j; try { j = await call("/item?id=" + encodeURIComponent(id)) } catch (e) { cur = null; main.innerHTML = `<p class="card err">${esc(e.message)}</p>`; return }
+  if (location.hash.slice(1) !== id) return;
+  cur = {...j, blobs: {}, opSig: "", failed: 0, loading: true};
+  const v = j.vals, b = boardFor(j), names = [...new Set((b?.wells || []).map(w => w.name))], on = names.find(n => wellKey(n) === wellKey(j.well));
+  $("ttl").textContent = "BHA QC";
+  let h = "";
+  if (j.signedAt) h += stampHtml(j.sign?.name || j.supName, j.sign?.position, j.sign?.at || j.signedAt, j.sign);
+  h += `<section class="card"><h2>${esc(name(j))}</h2><p class="hint">Sent ${esc(when(j.submittedAt))}${v.crew1 ? " · " + esc(["crew1", "crew2", "crew3"].map(k => v[k]).filter(Boolean).join(", ")) : ""}</p>`;
+  if (!j.signedAt) h += `<div class="two"><label class="f">Well${names.length ? `<select id="well">${on ? "" : `<option value="${esc(j.well)}">${esc(j.well)} (not on the board)</option>`}${names.map(n => `<option ${n === on ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<input id="well" value="${esc(j.well)}">`}</label><label class="f">Stage<input id="stage" value="${esc(j.stage)}"></label></div>
+    ${names.length && !on ? `<p class="note">"${esc(j.well)}" isn't a well on the board. Pick the right one before you sign.</p>` : ""}<p class="hint">Sent to the wrong well or stage? Fix it here. It moves when you sign, and the PDF shows the change.</p>`;
+  h += "</section>";
+  let rows = "", sec = "Job details", html = "";
+  const flush = () => { if (rows) html += `<section class="card"><h2>${esc(sec)}</h2>${rows}</section>`; rows = "" };
+  let dl = "";
+  const endDl = () => { if (dl) rows += `<dl>${dl}</dl>`; dl = "" };
+  for (const f of FIELDS) {
+    if (f.sup) continue;
+    if (f.sec) { endDl(); flush(); sec = f.sec; continue }
+    if (["well", "stage"].includes(f.k)) continue;
+    const off = f.when && !f.when(v);
+    if (f.t === "check" || f.t === "radio") { endDl(); const a = shown(f, v) || "No answer"; rows += `<div class="ck"><span class="q">${esc(f.l)}</span><span class="a ${a === "Not completed" || a === "No answer" ? "no" : ""}">${esc(a)}</span></div>` }
+    else if (f.t === "photo") { endDl(); if (off) continue; const n = j.photos[f.k] || 0; rows += n ? `<div class="ph" data-ph="${f.k}">${Array.from({length: n}, (_, i) => `<button type="button" data-i="${i}" aria-label="${esc(f.l)}, photo ${i + 1}"></button>`).join("")}</div>` : `<div class="ck"><span class="q">${esc(f.l)}</span><span class="a no">No photos</span></div>` }
+    else if (f.t === "sig") { endDl(); rows += `<div class="ck" style="display:block"><span class="q">${esc(f.l)}</span><img class="sig" id="opSig" alt="Operator signature"></div>` }
+    else dl += `<dt>${esc(f.l)}</dt><dd>${esc(shown(f, v) || "-")}</dd>`;
+  }
+  endDl(); flush();
+  main.innerHTML = h + html + (j.signedAt ? "" : `<section class="card"><button type="button" class="go" id="sign" disabled>Loading photos…</button><p class="hint" id="signH"></p></section>`);
+  loadPhotos(cur);
+}
+async function loadPhotos(q) {
+  const jobs = [];
+  for (const [k, n] of Object.entries(q.photos)) { q.blobs[k] ||= []; for (let i = 0; i < n; i++) if (!q.blobs[k][i]) jobs.push([k, i]) }
+  if (q.hasOpSig && !q.opSig) jobs.push(["opSig", 0]);
+  q.failed = 0; q.loading = true; ready(q);
+  const one = async () => { for (let j; (j = jobs.shift());) {
+    const [k, i] = j, el = k === "opSig" ? null : main.querySelector(`[data-ph="${k}"] [data-i="${i}"]`);
+    try {
+      const r = await fetch(`${API}/file?id=${q.id}&k=${k}&i=${i}`, {credentials: "include"}); if (!r.ok) throw 0;
+      const blob = await r.blob();
+      if (k === "opSig") { q.opSig = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(blob) }); if (cur === q) $("opSig").src = q.opSig; continue }
+      const bmp = await createImageBitmap(blob); q.blobs[k][i] = {blob, w: bmp.width, h: bmp.height}; bmp.close?.();
+      if (cur === q && el) el.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="">`;
+    } catch (e) { q.failed++; if (cur === q && el) el.innerHTML = `<span class="bad">Didn't load</span>` }
+  } };
+  await Promise.all([one(), one(), one(), one()]);
+  q.loading = false; ready(q);
+}
+function ready(q) {
+  const b = $("sign"); if (cur !== q || !b) return;
+  b.disabled = q.loading || !q.ready;
+  b.textContent = q.loading ? "Loading photos…" : q.failed ? "Load the photos again" : "Approve with PIN";
+  $("signH").textContent = !q.ready ? "The phone is still sending this QC's photos. Open it again in a few minutes."
+    : q.failed ? "Some photos didn't load. They have to be here before you sign." : "Look over the answers and photos first. The PDF is made and sent after you sign.";
+}
+const stampHtml = (who, pos, at, s) => `<div class="stamp"><span class="c" aria-hidden="true">✓</span><div><b>Approved by ${esc(who || "a supervisor")}${pos ? ` (${esc(pos)})` : ""}</b><small>${pos ? "Signed with PIN · " : ""}${esc(when(at))}</small>${changes(s).map(([, t]) => `<small>${esc(t)}</small>`).join("")}</div></div>`;
+const changes = s => !s ? [] : [...(s.wellFrom ? [["Well changed", `Well changed from ${s.wellFrom} to ${s.well} by ${s.name}`]] : []), ...(s.stageFrom ? [["Stage changed", `Stage changed from ${s.stageFrom} to ${s.stage} by ${s.name}`]] : [])];
+
+/* ---------- signing ---------- */
+const dlg = $("dlgSign"), pin = $("pin");
+$("keys").innerHTML = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Clear", "0", "⌫"].map(k => `<button type="button">${k}</button>`).join("");
+$("keys").onclick = e => { const k = e.target.closest("button")?.textContent; if (!k) return; pin.value = k === "Clear" ? "" : k === "⌫" ? pin.value.slice(0, -1) : (pin.value + k).slice(0, 6) };
+pin.oninput = () => { pin.value = pin.value.replace(/\D/g, "") };
+const said = t => { $("sgE").textContent = t; $("sgE").hidden = !t };
+let signing = false, held = null; // held: a PIN already accepted, whose PDF still has to go
+function startSign() {
+  const well = $("well").value.trim(), stage = $("stage").value.trim();
+  if (!well || isNaN(base(stage))) { $("signH").textContent = "Fill in the well and a stage number first."; return }
+  held = null; said(""); pin.value = "";
+  $("sgT").textContent = `Approve QC · ${well} stage ${stage}`;
+  const pick = L.me.supervisor ? L.me.name : cur.supName, ws = L.signers;
+  $("who").innerHTML = `<option value="">Pick your name</option>` + ws.map(s => `<option value="${esc(s.name)}" ${s.name.toLowerCase() === String(pick).toLowerCase() ? "selected" : ""}>${esc(s.name)}${s.hasPin ? "" : " (no PIN yet)"}</option>`).join("");
+  lock(false); dlg.showModal(); ($("who").value && matchMedia("(pointer:fine)").matches ? pin : $("who")).focus();
+}
+const lock = (on, t) => { signing = on; $("sgGo").disabled = $("sgX").disabled = on; $("sgGo").textContent = t || "Approve" };
+dlg.addEventListener("cancel", e => { if (signing) e.preventDefault() });
+$("sgX").onclick = () => dlg.close();
+$("fSign").onsubmit = async e => {
+  e.preventDefault(); if (signing) return;
+  const q = cur, who = $("who").value, well = $("well").value.trim(), stage = $("stage").value.trim();
+  if (!held) { if (!who) return said("Pick your name."); if (!/^\d{4,6}$/.test(pin.value)) return said("Enter your PIN.") }
+  said("");
+  try {
+    if (!held) { lock(true, "Checking PIN…"); held = await call("/approve", {id: q.id, rev: q.rev, name: who, pin: pin.value, well, stage}); pin.value = "" }
+    const s = held.stamp, v = {...q.vals, well: s.well, stage: s.stage, supName: s.name, status: "Complete"};
+    lock(true, "Making the PDF…");
+    const extra = {opWhen: whenLong(q.submittedAt), stamp: [["Form Status", "Complete"], ["Approved by", `${s.name}, ${s.position}`], ["Signed", `Electronically, by personal PIN, ${whenLong(s.at)}`], ...changes(s)]};
+    let pdf = await makePdf(v, q.blobs, q.opSig, extra);
+    if (pdf.length > 6.5 * 1024 * 1024) pdf = await makePdf(v, q.blobs, q.opSig, extra, true); // Airtable takes 5 MB
+    lock(true, "Sending…");
+    const r = await call("/finish", {id: q.id, ticket: held.ticket, filename: fname(v), pdf});
+    held = null; dlg.close(); lock(false);
+    const o = L.qcs.find(x => x.id === q.id); if (o) Object.assign(o, {well: s.well, stage: s.stage, supName: s.name, signedAt: new Date(s.at).toISOString()});
+    keep(); doneSigning(q, s, r);
+  } catch (x) {
+    if (x.code === "ticket" || x.code === "changed" || x.code === "signed") held = null;
+    lock(false, held ? "Try sending again" : "Approve"); pin.value = "";
+    said(held ? `Your PIN was right, but the QC isn't signed yet: ${x.message}` : x.message);
+    if (x.code === "changed" || x.code === "signed") { dlg.close(); await openQc(q.id); $("signH") && ($("signH").textContent = x.message) }
+  }
+};
+function doneSigning(q, s, r) {
+  const next = L.qcs.find(x => !x.signedAt && x.ready);
+  main.innerHTML = stampHtml(s.name, s.position, s.at, s)
+    + `<section class="card"><h2>${esc(s.well)} · Stage ${esc(s.stage)}</h2><p class="hint">${r.emailError ? `The signed PDF is saved, but the email didn't go: ${esc(r.emailError)}` : "The signed PDF is saved and its email is on the way."}</p><div class="row">${next ? `<button type="button" class="primary" data-id="${esc(next.id)}">Next: ${esc(name(next))}</button>` : ""}<button type="button" data-home>${next ? "Back to the list" : "All done, back to the list"}</button></div></section>`;
+  cur = null; scrollTo(0, 0);
+}
+// Tags on the board are right straight away when they go back to it.
+function keep() { try { localStorage.setItem(QCBoard.KEY, JSON.stringify({who: BorealSignin.user?.email, unit: L.me.unit, qcs: L.qcs, at: Date.now()})) } catch (e) {} }
+
+/* ---------- moving around ---------- */
+main.addEventListener("click", e => {
+  const id = e.target.closest("[data-id]"); if (id) { location.hash = id.dataset.id; return }
+  if (e.target.closest("[data-home]")) { location.hash = ""; return }
+  if (e.target.closest("[data-pin]")) { pinOpen = true; showList(); $("p1").focus(); return }
+  if (e.target.closest("#sign")) { if (cur.failed) loadPhotos(cur); else startSign(); return }
+  const im = e.target.closest(".ph button")?.querySelector("img"); if (im) { $("big").querySelector("img").src = im.src; $("big").showModal() }
+});
+$("big").onclick = () => $("big").close();
+$("back").onclick = () => { if (location.hash.length > 1) location.hash = ""; else location.href = fromBoard ? "./" : "https://borealpd.com/" };
+const show = () => { if (!L) return; dlg.open && dlg.close(); const id = location.hash.slice(1); id ? openQc(id) : load() };
+addEventListener("hashchange", show);
+
+async function load() {
+  try { L = await call("/list"); keep(); if (location.hash.length < 2) showList() }
+  catch (e) { main.innerHTML = `<section class="card"><p class="err" style="margin:0">${esc(e.message)}</p><div class="row"><button type="button" data-again>Try again</button></div></section>`; main.querySelector("[data-again]").onclick = begin }
+}
+async function begin() { await load(); if (L && location.hash.length > 1) show() }
+let begun = false;
+addEventListener("borealsignin", e => { if (e.detail && !begun) { begun = true; begin() } });
+if (navigator.onLine === false) main.innerHTML = `<p class="card">You need signal to review QCs. Open this page again when you have signal.</p>`;
+addEventListener("online", () => { if (!L) BorealSignin.check(true) });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

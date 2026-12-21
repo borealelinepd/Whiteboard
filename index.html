@@ -381,6 +381,7 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
 
 <script>window.BOREAL_SIGNIN={signinPage:/-test\.borealpd\.com$/.test(location.hostname)?'https://test.borealpd.com/signin/':'https://borealpd.com/signin/',mount:'header.top .tools',test:/-test\.borealpd\.com$/.test(location.hostname)}</script>
 <script src="boreal-signin.js"></script>
+<script src="qc-board.js"></script>
 <script>
 {
 const KEY='whiteboard.v1';
@@ -501,6 +502,7 @@ function render(){
   $('sumD').textContent=S.wells.reduce((a,w)=>a+cnt(w.stages.filter(s=>s.shift==='D')),0);$('sumN').textContent=S.wells.reduce((a,w)=>a+cnt(w.stages.filter(s=>s.shift==='N')),0);
   document.querySelectorAll('[data-shift]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shift===S.shift));
   renderNotes();
+  if(window.QCBoard)QCBoard.paint(S);
 }
 
 /* equipment */
@@ -579,7 +581,7 @@ $('newday').onclick=async()=>{const tot=S.wells.reduce((a,w)=>a+cnt(w.stages),0)
 $('newjob').onclick=()=>{$('dlgMore').close();$('jKeepCounts').checked=false;$('dlgJob').showModal()};
 $('jNo').onclick=()=>$('dlgJob').close();
 $('jYes').onclick=()=>{const keep=$('jKeepCounts').checked;
-  change(()=>{const f=fresh();S.wells=f.wells;S.history=[];const names=(S.notes.jobEq||[]).map(e=>({id:uid(),name:e.name,sn:'',exp:''}));S.notes={jobEq:names,pkgMoved:true,injMoved:true};norm();migrateLog();S.equipment.forEach(e=>{if(!keep)e.count=0;e.serial='';e.note=''});S.lists.weekly.forEach(x=>x.active=false);S.lists.daily.forEach(x=>x.active=false)});
+  change(()=>{const f=fresh();S.wells=f.wells;S.history=[];S.jobAt=Date.now();const names=(S.notes.jobEq||[]).map(e=>({id:uid(),name:e.name,sn:'',exp:''}));S.notes={jobEq:names,pkgMoved:true,injMoved:true};norm();migrateLog();S.equipment.forEach(e=>{if(!keep)e.count=0;e.serial='';e.note=''});S.lists.weekly.forEach(x=>x.active=false);S.lists.daily.forEach(x=>x.active=false)});
   fillNotes();$('dlgJob').close();toast('New job started')};
 const doUndo=()=>{const p=undo.pop();if(!p)return toast('Nothing to undo');S=JSON.parse(p);save();render();fillNotes();toast('Undone')};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}});
