@@ -80,5 +80,7 @@ function paint() {
 addEventListener("online", flush); addEventListener("offline", paint);
 addEventListener("borealsignin", () => { notUnit = ""; flush() });
 setInterval(flush, RETRY);
-return {put, close, start, flush, paint, typing() { typing = true; paint() }, set onOther(f) { onOther = f }};
+/** The job this board last saved under, for a board that has no job id of its own yet. */
+const lastJob = () => Q.job && !Q.closed[Q.job.id] ? Q.job : null;
+return {put, close, start, lastJob, flush, paint, typing() { typing = true; paint() }, set onOther(f) { onOther = f }};
 })();

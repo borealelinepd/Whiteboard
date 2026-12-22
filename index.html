@@ -492,7 +492,9 @@ const switchShift=k=>{const due=shiftDue(k,3),go=()=>{shD(S.shift).end=doneNow()
 // Before someone types in a tab whose shift is about to start, or has started without the Days/Nights switch being pressed.
 const readyTab=k=>{const d=shD(k);if(shiftDue(k,0)){startShift(k);if(S.shift!==k)d&&(shD(k).end=doneNow());toast(SH[k]+' tab is empty for the new shift. The last notes are in XO Notes.',5000)}
   else if(shiftDue(k,2)&&!d.pre){d.pre={crew:d.crew||'',ops:d.ops||'',checks:{...d.checks},log:d.log.map(e=>e.sid)};save()}};
-migrateLog();
+// The job id is stored right away: a board opened and left without an edit would otherwise file its notes as a new job each time.
+{const had=S.jobId,j=!had&&window.XOSave&&XOSave.lastJob();if(j&&j.company===(S.notes.company||'')&&j.pad===(S.notes.pad||''))S.jobId=j.id;
+  migrateLog();if(!had)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const logEntry=sid=>{for(const k of ['D','N']){const e=shD(k).log.find(x=>x.sid===sid);if(e)return[k,e]}return[]};
 const moveStageShift=(s,wellId,newSh)=>{if(s.shift===newSh)return;readyTab(newSh);const[k,e]=logEntry(s.id);const oldK=k||s.shift;
   if(e)shD(k).log=shD(k).log.filter(y=>y!==e);
