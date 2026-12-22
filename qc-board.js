@@ -3,11 +3,13 @@
      so the tags stay up with no signal.
    - Puts a tag beside each stage: QC (approved), Wait (needs a supervisor's PIN), No QC. A QC for a stage that isn't on
      the board yet waits in a dashed card above the + button.
-   - Sends the board's wells and stage numbers (nothing else) so the review page can show what's missing on a phone.
+   - Sends the board's unit, company, pad, well names and colours, and stage numbers (nothing else), so the review page
+     can show what's missing on a phone and the QC form can offer the board's company, pad and wells.
    If anything here fails, the board itself carries on without tags. */
 window.QCBoard = (() => {
 "use strict";
 const API = "https://api.borealpd.com/qc-review", KEY = "whiteboard.qc", SENT = "whiteboard.qcsent", EVERY = 120e3;
+const RESEND = 6 * 36e5; // the QC form treats a board not updated for 2 days as not open
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
 const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
@@ -143,15 +145,21 @@ async function load() {
 // Draw again from scratch: the board redraws its columns, then calls paint().
 function redraw() { grid.querySelectorAll(".srow").forEach(r => r.replaceWith(r.querySelector(".stg"))); grid.querySelectorAll(".qcc").forEach(x => x.remove()); paint() }
 
-/* the board's wells and stages, a few seconds after the last change */
+/* the board's job, wells and stages: a few seconds after the last change, and again every few hours while open */
 function share() { clearTimeout(timer); timer = setTimeout(send, 4000) }
 async function send() {
   if (!S || navigator.onLine === false || !window.BorealSignin?.user) return;
   const now = {who: BorealSignin.user.email, ...snapshot(S)};
-  if (!now.wells.some(w => w.stages.length || w.earlier.length) || JSON.stringify(get(SENT)) === JSON.stringify(now)) return;
+  // A blank, untouched board is never sent, so a second PC doesn't overwrite the unit's board.
+  const used = now.job.company.trim() || now.job.pad.trim() || now.wells.some(w => w.stages.length || w.earlier.length || !/^well \d+$/i.test(w.name.trim()));
+  if (!used) return;
+  const {at, ...old} = get(SENT) || {};
+  if (JSON.stringify(old) === JSON.stringify(now) && Date.now() - at < RESEND) return;
   const {who, ...body} = now;
-  try { await call("/board", body); set(SENT, now) } catch (e) {}
+  try { await call("/board", body); set(SENT, {...now, at: Date.now()}) } catch (e) {}
 }
+// Typing a company or pad saves the board without redrawing it, so paint() doesn't run.
+document.addEventListener("input", e => { if (e.target.closest?.("#pJob")) share() });
 
 addEventListener("borealsignin", e => {
   if (!e.detail) return;
@@ -160,6 +168,6 @@ addEventListener("borealsignin", e => {
 });
 addEventListener("online", () => { load(); share() });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 20e3) load() });
-setInterval(load, EVERY);
+setInterval(() => { load(); send() }, EVERY);
 return {call, match, snapshot, base, wellKey, esc, KEY, paint};
 })();
