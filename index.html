@@ -95,6 +95,7 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .eq .x{min-height:32px;width:28px}
 .x{border:0;background:none;color:var(--mute);min-height:32px;width:32px;padding:0}
 .x:hover{color:var(--red)}
+.xost{font-size:13px;font-weight:700;border-radius:6px;padding:3px 9px;color:var(--mute);background:var(--bg)}.xost.ok{color:light-dark(#0f6631,#8fe3ae);background:var(--greenBg)}.xost.w{color:light-dark(#6b4700,#ffd98a);background:light-dark(#fff3d1,#3a2f10)}
 .hint{color:var(--mute);font-size:13px;margin:6px 0 0}
 .step{display:flex;align-items:center;gap:4px}
 .step b{min-width:2.5ch;text-align:center;font-size:20px}
@@ -321,10 +322,11 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
     <p class="hint">Edit list to pick which checks apply to this job, or add a new one. The full list stays for the next job; selected checks are shared by Days and Nights, and reset to none on New job.</p>
   </section>
   <section class="card">
-    <div class="head"><h2 id="opsTitle">Operations</h2></div>
+    <div class="head"><h2 id="opsTitle">Operations</h2><span class="sp"></span><span class="xost" id="xoState" role="status" hidden></span></div>
     <textarea class="ops" data-n="ops" data-ps placeholder="• One point per line. Press Enter for the next bullet."></textarea>
     <label class="lbl" style="margin-top:8px">Email to</label><input data-n="to" type="text" inputmode="email" placeholder="Separate addresses with ; or ,">
-    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="primary" id="nPdfMail">Email PDF</button><a class="mail" id="mail" href="#" style="background:var(--board);color:var(--blue);border:1px solid var(--blue)">Email as text</a><button id="nPrint">Print / Save PDF</button><button id="nCopy">Copy notes</button><button id="nClear">Clear for next shift</button></div>
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="primary" id="nPdfMail">Email PDF</button><a class="mail" id="mail" href="#" style="background:var(--board);color:var(--blue);border:1px solid var(--blue)">Email as text</a><button id="nPrint">Print / Save PDF</button><button id="nCopy">Copy notes</button><button id="nClear">Clear for next shift</button><button id="nPast">Past notes</button></div>
+    <p class="hint">Notes save online by themselves. This tab empties when this shift comes on again; earlier notes are under Past notes.</p>
     <p class="subj" id="subj"></p>
   </section>
 </main>
@@ -382,6 +384,7 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
 <script>window.BOREAL_SIGNIN={signinPage:/-test\.borealpd\.com$/.test(location.hostname)?'https://test.borealpd.com/signin/':'https://borealpd.com/signin/',mount:'header.top .tools',test:/-test\.borealpd\.com$/.test(location.hostname)}</script>
 <script src="boreal-signin.js"></script>
 <script src="qc-board.js"></script>
+<script src="xo-save.js"></script>
 <script>
 {
 const KEY='whiteboard.v1';
@@ -451,11 +454,37 @@ norm();
 S.wells.forEach(w=>{w.last=Math.floor(+w.last||0)});
 {const OLD={"#e53935": "#ff0000", "#fb8c00": "#ffa500", "#fdd835": "#ffff00", "#43a047": "#009900", "#00897b": "#008080", "#1e88e5": "#0000ff", "#3949ab": "#000080", "#8e24aa": "#800080", "#d81b60": "#ffc0cb", "#6d4c41": "#a52a2a", "#757575": "#595959", "#212121": "#000080"};S.wells.forEach(w=>{if(OLD[w.color])w.color=OLD[w.color]})}
 const shD=k=>S.notes.sh[k];
+const base=v=>{const m=String(v??'').trim().match(/^\d+/);return m?+m[0]:NaN};
+const done=w=>{const n=w.stages.map(s=>base(s.num)).filter(x=>!isNaN(x));return Math.max(w.last||0,...n,0)};
 const migrateLog=()=>{['D','N'].forEach(k=>{const d=shD(k);if(!d.log){d.log=[];S.wells.forEach(w=>w.stages.filter(x=>x.shift===k).forEach(x=>d.log.push({sid:x.id,w:w.id,num:x.num,note:x.note})))}
-  if(d.runs==null)d.runs=(S.runs||[]).filter(r=>r===k).length})};
+  if(d.runs==null)d.runs=(S.runs||[]).filter(r=>r===k).length;
+  if(!d.date)d.date=ymd(shiftStart(k,true));if(S.shift!==k&&!d.end)d.end=doneNow()});
+  if(!S.jobId)S.jobId=newJobId()};
+/* Each XO tab belongs to the shift that started on its date. When that shift comes on again the tab empties by itself
+   (Ira, Dec 22 2026); its notes are already saved online, see xo-save.js. The times follow the changeover time in the top bar. */
+const newJobId=()=>'j'+Date.now().toString(36)+'-'+uid()+uid();
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const doneNow=()=>Object.fromEntries(S.wells.map(w=>[w.id,done(w)]));
+// The start of shift k closest to now, or (past) the last one that has already come.
+const shiftStart=(k,past)=>{const m=/^(\d{1,2}):(\d{2})$/.exec(shiftTimeVal())||[0,6,30],now=new Date(),mins=(+m[1])*60+(+m[2])+(k==='N'?720:0);
+  const all=[-2,-1,0,1].map(o=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+o,0,mins));
+  return past?all.filter(d=>d<=now).pop():all.reduce((a,b)=>Math.abs(b-now)<Math.abs(a-now)?b:a)};
+const shiftDue=(k,early)=>{const t=shiftStart(k);return ymd(t)!==shD(k).date&&Date.now()>=t-early*36e5};
+const startShift=k=>{const d=shD(k),p=d.pre;xoPut();undo=[];
+  // Anything the crew already typed in the last two hours before their shift stays.
+  const old=p?bullets(p.ops):null,ops=p?bullets(d.ops).filter(o=>!old.includes(o)):[];
+  S.notes.sh[k]={crew:d.crew||'',ops:ops.join('\n'),checks:p?Object.fromEntries(Object.entries(d.checks).filter(([c,v])=>v&&!p.checks[c])):{},
+    log:p?d.log.filter(e=>!p.log.includes(e.sid)):[],runs:0,date:ymd(shiftStart(k)),part:0};
+  save();render();fillNotes()};
+// The tab is emptied before the switch, so its last saved copy keeps the done counts from the end of its own shift.
+const switchShift=k=>{const due=shiftDue(k,3),go=()=>{shD(S.shift).end=doneNow();S.shift=k;delete shD(k).end};if(due)startShift(k);
+  if(S.shift!==k){if(due){go();save();render()}else change(go)}};
+// Before someone types in a tab whose shift is about to start, or has started without the Days/Nights switch being pressed.
+const readyTab=k=>{const d=shD(k);if(shiftDue(k,0)){startShift(k);if(S.shift!==k)d&&(shD(k).end=doneNow());toast(SH[k]+' tab is empty for the new shift. The last notes are in XO Notes.',5000)}
+  else if(shiftDue(k,2)&&!d.pre){d.pre={crew:d.crew||'',ops:d.ops||'',checks:{...d.checks},log:d.log.map(e=>e.sid)};save()}};
 migrateLog();
 const logEntry=sid=>{for(const k of ['D','N']){const e=shD(k).log.find(x=>x.sid===sid);if(e)return[k,e]}return[]};
-const moveStageShift=(s,wellId,newSh)=>{if(s.shift===newSh)return;const[k,e]=logEntry(s.id);const oldK=k||s.shift;
+const moveStageShift=(s,wellId,newSh)=>{if(s.shift===newSh)return;readyTab(newSh);const[k,e]=logEntry(s.id);const oldK=k||s.shift;
   if(e)shD(k).log=shD(k).log.filter(y=>y!==e);
   shD(newSh).log.push({sid:s.id,w:wellId,num:s.num,note:s.note});
   s.shift=newSh;
@@ -463,7 +492,7 @@ const moveStageShift=(s,wellId,newSh)=>{if(s.shift===newSh)return;const[k,e]=log
 if(!S.shift){const h=new Date().getHours();S.shift=h>=6&&h<18?'D':'N'}
 S.equipment.forEach(e=>{if(e.ser===undefined)e.ser=!/^(cable ?head|pack ?off)$/i.test(e.name.trim())});
 let undo=[];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}xoTouch()};
 const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>50)undo.shift()};
 const change=fn=>{snap();fn();save();render()};
 let tt;const toast=(m,ms=1600)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)};
@@ -472,9 +501,7 @@ const ask=(title,text,yes='OK')=>new Promise(r=>{const d=$('dlgAsk');$('aTitle')
   const done=v=>{d.close();$('aYes').onclick=$('aNo').onclick=null;r(v)};$('aYes').onclick=()=>done(true);$('aNo').onclick=()=>done(false);d.showModal()});
 
 const SH={D:'Days',N:'Nights'};
-const base=v=>{const m=String(v??'').trim().match(/^\d+/);return m?+m[0]:NaN};
 const cnt=list=>list.length; // every entry counts, reruns included (they're billed)
-const done=w=>{const n=w.stages.map(s=>base(s.num)).filter(x=>!isNaN(x));return Math.max(w.last||0,...n,0)};
 const nextNum=w=>String(done(w)+1);
 
 function render(){
@@ -575,13 +602,14 @@ $('sDel').onclick=()=>{const[wi,si]=cur;change(()=>{const[x]=S.wells[wi].stages.
 
 /* day */
 $('newday').onclick=async()=>{const tot=S.wells.reduce((a,w)=>a+cnt(w.stages),0);
-  if(!await ask('Start a new day?','Clears today\'s '+tot+' stage(s) from every well. Wells, zeros and equipment run counts stay, and the Days XO / Nights XO counts stay until you use Clear for next shift. Today is saved under More → Past days.','Clear stages'))return;
+  if(!await ask('Start a new day?','Clears today\'s '+tot+' stage(s) from every well. Wells, zeros and equipment run counts stay, and the Days XO / Nights XO counts stay until that shift comes on again. Today is saved under More → Past days.','Clear stages'))return;
   change(()=>{S.history.unshift({date:today(),wells:S.wells.map(w=>({name:w.name,stages:w.stages.map(s=>s.num+(s.note?' ('+s.note+')':''))}))});S.history=S.history.slice(0,60);
     S.wells.forEach(w=>{w.last=done(w);w.stages=[]})});toast('Stages cleared')};
 $('newjob').onclick=()=>{$('dlgMore').close();$('jKeepCounts').checked=false;$('dlgJob').showModal()};
 $('jNo').onclick=()=>$('dlgJob').close();
 $('jYes').onclick=()=>{const keep=$('jKeepCounts').checked;
-  change(()=>{const f=fresh();S.wells=f.wells;S.history=[];S.jobAt=Date.now();const names=(S.notes.jobEq||[]).map(e=>({id:uid(),name:e.name,sn:'',exp:''}));S.notes={jobEq:names,pkgMoved:true,injMoved:true};norm();migrateLog();S.equipment.forEach(e=>{if(!keep)e.count=0;e.serial='';e.note=''});S.lists.weekly.forEach(x=>x.active=false);S.lists.daily.forEach(x=>x.active=false)});
+  xoPut();if(window.XOSave)XOSave.close(xoJob());
+  change(()=>{const f=fresh();S.wells=f.wells;S.jobId='';S.history=[];S.jobAt=Date.now();const names=(S.notes.jobEq||[]).map(e=>({id:uid(),name:e.name,sn:'',exp:''}));S.notes={jobEq:names,pkgMoved:true,injMoved:true};norm();migrateLog();S.equipment.forEach(e=>{if(!keep)e.count=0;e.serial='';e.note=''});S.lists.weekly.forEach(x=>x.active=false);S.lists.daily.forEach(x=>x.active=false)});
   fillNotes();$('dlgJob').close();toast('New job started')};
 const doUndo=()=>{const p=undo.pop();if(!p)return toast('Nothing to undo');S=JSON.parse(p);save();render();fillNotes();toast('Undone')};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}});
@@ -598,7 +626,7 @@ try{setTabs(localStorage.getItem(PKEY)||'top',false)}catch(e){}
 $('shiftModeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem(SMKEY,b.dataset.sm)}catch(x){}paintShiftMode();checkAutoShift()};
 $('shiftTime').addEventListener('change',()=>{try{localStorage.setItem(STKEY,$('shiftTime').value||'06:30')}catch(e){}paintShiftMode();checkAutoShift()});
 paintShiftMode();
-const checkAutoShift=()=>{if(shiftMode()!=='auto')return;const want=autoShiftNow(shiftTimeVal());if(S.shift!==want){change(()=>S.shift=want);toast('Auto-switched to '+SH[want])}};
+const checkAutoShift=()=>{if(shiftMode()!=='auto')return;const want=autoShiftNow(shiftTimeVal());if(S.shift!==want){switchShift(want);toast('Auto-switched to '+SH[want])}};
 $('themeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.th)};
 try{setTheme(localStorage.getItem(TKEY)||'',false)}catch(e){}
 $('zoom').oninput=e=>setZoom(+e.target.value);
@@ -614,7 +642,7 @@ $('imp').onclick=()=>{$('moreBody').innerHTML='<p class="hint">Paste a backup be
 let VS='D';
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab,n=t==='D'||t==='N';$('pBoard').hidden=t!=='board';$('pJob').hidden=t!=='job';$('pNotes').hidden=!n;if(n){VS=t;fillNotes();renderNotes()}
   document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));try{localStorage.setItem(KEY+'.tab',b.dataset.tab)}catch(e){}});
-document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{if(S.shift!==b.dataset.shift){change(()=>S.shift=b.dataset.shift);toast('Shift: '+SH[S.shift])}});
+document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{if(S.shift!==b.dataset.shift){switchShift(b.dataset.shift);toast('Shift: '+SH[S.shift])}});
 
 /* notes */
 const N=S=>S.notes;const SD=()=>S.notes.sh[VS];
@@ -715,6 +743,22 @@ function buildDoc(){const n=N(S),c=SD().checks,e=esc,box=v=>v?'☒':'☐';
   <div><b>Daily duties</b>${S.lists.daily.filter(x=>x.active).map(x=>`<div class="ck"><span>${box(c[x.id])}</span><span>${e(x.t)}</span></div>`).join('')}</div></div>
   <h2>Operations</h2>${ops.length?`<ul>${ops.map(o=>`<li>${e(o.replace(/^•\s*/,''))}</li>`).join('')}</ul>`:'<p>-</p>'}`}
 const buildPrint=()=>{$('printView').innerHTML=buildDoc()};
+/* ---- what each XO tab holds, for saving online (xo-save.js) ---- */
+const xoRecord=k=>{const d=shD(k),p=d.pre,on=S.shift===k,log=d.log.filter(e=>!p||p.log.includes(e.sid)),c=(p||d).checks,left=[];
+  const wells=S.wells.map(w=>{const st=log.filter(e=>e.w===w.id),t=parseInt(w.total,10),f=!on&&d.end&&d.end[w.id];
+    const dn=f!=null&&f!==false?Math.max(f,0,...st.map(e=>base(e.num)).filter(x=>!isNaN(x))):done(w),l=isNaN(t)?null:Math.max(t-dn,0);if(l!=null)left.push(l);
+    return{name:w.name,color:w.color||'',stages:st.map(e=>e.num+(e.note?' ('+e.note+')':'')).join(', '),total:isNaN(t)?null:t,done:dn,left:l}});
+  const list=q=>S.lists[q].filter(x=>x.active&&x.t.trim()).map(x=>({t:x.t,ok:!!c[x.id]}));
+  return{date:d.date,sh:k,part:d.part||0,crew:(p||d).crew||'',ops:bullets((p||d).ops).map(o=>o.slice(2)),wells,count:log.length,left:left.length?left.reduce((a,b)=>a+b,0):null,
+    weekly:list('weekly'),daily:list('daily'),eq:(N(S).jobEq||[]).filter(e=>e.sn||e.exp).map(e=>({name:e.name,sn:e.sn,exp:e.exp}))}};
+const xoFilled=n=>n.ops.length>0||n.count>0||[...n.weekly,...n.daily].some(x=>x.ok);
+const xoJob=()=>({id:S.jobId,company:N(S).company||'',pad:N(S).pad||'',trailer:N(S).trailer||'',now:{date:shD(S.shift).date,sh:S.shift}});
+let xoTimer=0;
+const xoPut=()=>{clearTimeout(xoTimer);if(window.XOSave)try{XOSave.put(xoJob(),['D','N'].map(xoRecord).filter(xoFilled))}catch(e){console.error('XO save',e)}};
+const xoTouch=()=>{if(!window.XOSave)return;clearTimeout(xoTimer);XOSave.typing();xoTimer=setTimeout(()=>{xoPut();XOSave.flush()},3000)};
+if(window.XOSave)XOSave.onOther=()=>{S.jobId=newJobId();save()};
+addEventListener('pagehide',xoPut);
+
 /* ---- PDF: render the XO document to an image and wrap it in a letter-size PDF ---- */
 let logoData=null;
 const getLogo=async()=>{if(logoData)return logoData;try{const b=await (await fetch('logo.jpg')).blob();logoData=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}catch(e){logoData=''}return logoData};
@@ -789,16 +833,21 @@ $('nPrint').onclick=()=>{buildPrint();const t=document.title;document.title=subj
   const go=()=>{window.print();document.title=t};if(img&&!img.complete){img.onload=img.onerror=go}else go()};
 addEventListener('beforeprint',()=>{if(!$('pNotes').hidden&&!$('printView').innerHTML)buildPrint()});
 addEventListener('afterprint',()=>{$('printView').innerHTML=''});
+$('nPast').onclick=()=>{location.href='notes.html?from=board'};
 $('nCopy').onclick=()=>copy(subject()+'\n\n'+notesText());
-$('nClear').onclick=async()=>{if(!await ask('Clear for next shift?','Resets this shift\'s stage and run counts and empties its checkboxes and operations notes. Crew, job info, the board and the other shift stay.','Clear'))return;
-  change(()=>{SD().checks={};SD().ops='';SD().log=[];SD().runs=0});fillNotes();toast('Notes cleared')};
+$('nClear').onclick=async()=>{if(!await ask('Clear for next shift?','Resets this shift\'s stage and run counts and empties its checkboxes and operations notes. Crew, job info, the board and the other shift stay. A copy is kept in XO Notes.','Clear'))return;
+  xoPut();const kept=xoFilled(xoRecord(VS));
+  change(()=>{const d=SD();d.checks={};d.ops='';d.log=[];d.runs=0;delete d.pre;if(kept)d.part=(d.part||0)+1});fillNotes();toast(kept?'Notes cleared. A copy is in XO Notes.':'Notes cleared',3000)};
 fillNotes();
 try{const t=localStorage.getItem(KEY+'.tab');if(t==='D'||t==='N'||t==='job')document.querySelector('[data-tab='+t+']').click()}catch(e){}
 
 render();
-checkAutoShift(); // runs last: a switch on opening re-renders, which needs everything above
+// tick() below runs last: a switch on opening re-renders, which needs everything above
 if(sessionStorage.getItem('whiteboard.moved')){sessionStorage.removeItem('whiteboard.moved');toast('Board moved from the old address. Install this version with the Install button at the top and use it from now on. Pick the PDF folder again under More if you used one.',12000)}
-setInterval(()=>{$('date').innerHTML=dateHtml();checkAutoShift()},10000);
+const tick=()=>{checkAutoShift();if(shiftDue(S.shift,0))startShift(S.shift)};
+tick();xoTouch();
+$('pNotes').addEventListener('focusin',e=>{if(e.target.matches('input:not([data-n=to]),textarea'))readyTab(VS)});
+setInterval(()=>{$('date').innerHTML=dateHtml();tick()},10000);
 }
 </script>
 <script>
