@@ -90,7 +90,7 @@ window.BOREAL_SIGNIN={signinPage:/-test\.borealpd\.com$/.test(location.hostname)
    who sees which jobs. This page only shows notes; it changes nothing but the people on a job. */
 const API = "https://api.borealpd.com/xo", $ = id => document.getElementById(id), main = $("main");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fromBoard = new URLSearchParams(location.search).get("from") === "board";
+const params = new URLSearchParams(location.search), fromBoard = params.get("from") === "board";
 const SH = {D: "Days", N: "Nights"};
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const day = (d, y) => new Date(d + "T12:00").toLocaleDateString([], {weekday: "short", month: "short", day: "numeric", ...(y || d.slice(0, 4) !== ymd(new Date()).slice(0, 4) ? {year: "numeric"} : {})});
@@ -155,7 +155,7 @@ function paint() {
 const units = () => { const v = $("fU").value; $("fU").innerHTML = `<option value="">All units</option>` + L.units.slice().sort((a, b) => a.localeCompare(b, "en", {numeric: true})).map(u => `<option>${esc(u)}</option>`).join(""); $("fU").value = L.units.includes(v) ? v : ""; $("fUl").hidden = L.units.length < 2 };
 
 async function load(first) {
-  try { L = await call("/jobs"); units(); paint(); if (first) search() }
+  try { L = await call("/jobs"); units(); const p = first && L.jobs.find(j => j.id === params.get("people")); if (p) J = p; paint(); if (p && p.manage) { $("bP").click(); $("who").focus() } if (first) search() }
   catch (e) { if (first) { $("msg").hidden = false; $("msg").innerHTML = `${esc(e.message)} <button type="button" id="again">Try again</button>`; $("again").onclick = () => load(true) } }
 }
 const panel = id => { for (const [p, b] of [["panP", "bP"], ["panD", "bD"]]) { const on = p === id && $(p).hidden; $(p).hidden = !on; $(b).setAttribute("aria-expanded", on) } };
