@@ -5,8 +5,9 @@
   "compatibility_date": "2026-12-01",
   // html_handling "none" keeps addresses as on GitHub Pages (help.html stays help.html); _redirects serves index.html for /.
   "assets": { "directory": "./", "html_handling": "none" },
-  // whiteboard-test = test copy. whiteboard.borealpd.com is added at the switch.
+  // whiteboard.borealpd.com = the crews' address from the switch on. whiteboard-test stays as a second address for trying things.
   "routes": [
+    { "pattern": "whiteboard.borealpd.com", "custom_domain": true },
     { "pattern": "whiteboard-test.borealpd.com", "custom_domain": true }
   ],
   // Pull request previews. A preview isn't on borealpd.com, so the Boreal sign-in can't work there.
