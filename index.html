@@ -179,6 +179,11 @@ html.tabs-side .side button[aria-selected=true]{background:var(--blueBg);color:v
 .rempill{margin-left:auto;background:var(--greenBg);color:var(--green)}
 .pill{background:var(--blueBg);color:var(--blue);border-radius:10px;padding:6px 12px;font-size:14px}
 .pill b{font-size:22px;margin-left:4px;font-variant-numeric:tabular-nums}
+.crew,#crewBoxes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crew{margin-bottom:10px}
+.crew .cm{display:flex;align-items:center}
+.crew input{width:12em;padding:4px 6px}
+.crew .cm .x{margin-left:2px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .form label{font-size:13px;color:var(--mute);display:grid;gap:3px}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px}
@@ -294,10 +299,14 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
   <section class="card">
     <div class="head"><h2>Job info</h2></div>
     <div class="form">
-      <label>Unit<input data-n="unit"></label><label>Company<input data-n="company"></label><label>Pad<input data-n="pad"></label>
+      <label>Unit<input data-n="unit" list="dlUnits" autocomplete="off"></label><label>Company<input data-n="company"></label><label>Pad<input data-n="pad"></label>
       <label>Trailer<input data-n="trailer"></label>
     </div>
     <p class="hint">These stay filled in from day to day and go at the top of both XO emails.</p>
+  </section>
+  <section class="card">
+    <div class="head"><h2>Who can see the notes</h2><span class="sp"></span><button id="jPeople">People</button></div>
+    <p class="hint">Add someone to this job and they can read its Days and Nights XO notes from their own phone or PC. Managers see every job without being added.</p>
   </section>
   <section class="card">
     <div class="head"><h2>Packages &amp; equipment</h2></div>
@@ -310,7 +319,8 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
 <main id="pNotes" hidden>
   <section class="card">
     <div class="head"><h2 id="nTitle">This shift</h2><span class="sp"></span><span class="lbl" id="nShiftLbl"></span></div>
-    <label class="lbl" style="margin-bottom:10px">Crew <input data-n="crew" data-ps style="max-width:320px" aria-label="Crew on this shift"></label>
+    <div class="crew" role="group" aria-label="Crew on this shift"><span class="lbl">Crew</span><span id="crewBoxes"></span><button id="crewAdd" title="Add another crew member" aria-label="Add another crew member">+</button></div>
+    <datalist id="dlNames"></datalist><datalist id="dlUnits"></datalist>
     <table class="sum"><thead><tr><th>Well</th><th>This shift</th><th class="r">Total stages</th><th class="r">Completed</th><th class="r">Remaining</th></tr></thead><tbody id="nWells"></tbody></table>
     <div class="shiftbar" style="margin:10px 0 0"><span class="pill">Stages<b id="nStages">0</b></span><span class="pill rempill" id="nRemBox">Total remaining<b id="nRem">0</b></span></div>
     <p class="hint">This shift fills in from the Board, but you can edit it — type the stage numbers that belong here (comma-separated) and the others move to the other shift. Handy if a crew change didn't get selected in time. Completed is the highest stage number done on that well. Remaining is total stages minus completed. Total stages is kept with the well.</p>
@@ -610,7 +620,7 @@ $('jNo').onclick=()=>$('dlgJob').close();
 $('jYes').onclick=()=>{const keep=$('jKeepCounts').checked;
   xoPut();if(window.XOSave)XOSave.close(xoJob());
   change(()=>{const f=fresh();S.wells=f.wells;S.jobId='';S.history=[];S.jobAt=Date.now();const names=(S.notes.jobEq||[]).map(e=>({id:uid(),name:e.name,sn:'',exp:''}));S.notes={jobEq:names,pkgMoved:true,injMoved:true};norm();migrateLog();S.equipment.forEach(e=>{if(!keep)e.count=0;e.serial='';e.note=''});S.lists.weekly.forEach(x=>x.active=false);S.lists.daily.forEach(x=>x.active=false)});
-  fillNotes();$('dlgJob').close();toast('New job started')};
+  fillNotes();fillUnit();$('dlgJob').close();toast('New job started')};
 const doUndo=()=>{const p=undo.pop();if(!p)return toast('Nothing to undo');S=JSON.parse(p);save();render();fillNotes();toast('Undone')};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}});
 
@@ -661,8 +671,26 @@ $('pNotes').addEventListener('click',ev=>{const b=ev.target.closest('button');if
   if(b.dataset.ladd){const k=b.dataset.ladd;change(()=>S.lists[k].push({id:uid(),t:'',active:true}));renderChecks();[...$(k==='weekly'?'cWeekly':'cDaily').querySelectorAll('[data-lt]')].pop().focus()}
   if(b.dataset.ldel){const k=b.dataset.ldel;change(()=>S.lists[k].splice(+b.dataset.i,1));renderChecks()}});
 $('pNotes').addEventListener('keydown',ev=>{const t=ev.target;if(t.dataset.lt&&ev.key==='Enter'){ev.preventDefault();document.querySelector(`[data-ladd=${t.dataset.lt}]`).click()}});
-const fillNotes=()=>{renderJe();renderChecks();document.querySelectorAll('[data-n]').forEach(i=>i.value=(i.hasAttribute('data-ps')?SD():N(S))[i.dataset.n]||'');document.querySelectorAll('#pNotes [data-c]').forEach(i=>i.checked=!!SD().checks[i.dataset.c])};
+const fillNotes=()=>{renderJe();renderChecks();renderCrew();document.querySelectorAll('[data-n]').forEach(i=>i.value=(i.hasAttribute('data-ps')?SD():N(S))[i.dataset.n]||'');document.querySelectorAll('#pNotes [data-c]').forEach(i=>i.checked=!!SD().checks[i.dataset.c])};
 document.querySelector('#pJob').addEventListener('input',ev=>{const t=ev.target;if(t.dataset.n){N(S)[t.dataset.n]=t.value;save();renderNotes()}});
+/* Crew: one box per person, picked from Employees (Active) or typed. Kept as one line, "Dale, Marcus", like before. */
+const crewList=()=>(SD().crew||'').split(',').map(x=>x.trim()).filter(Boolean);
+const crewIn=()=>[...$('crewBoxes').querySelectorAll('input')];
+const renderCrew=()=>{const l=crewList(),have=crewIn();if(!l.length)l.push('');
+  if(have.length===l.length)return have.forEach((i,k)=>{if(i.value.trim()!==l[k])i.value=l[k]}); // keeps the box someone is typing in
+  $('crewBoxes').innerHTML=l.map(n=>`<span class="cm"><input data-crew list="dlNames" autocomplete="off" placeholder="Name" aria-label="Crew member" value="${esc(n)}"><button class="x" data-crew-del title="Remove" aria-label="Remove crew member">✕</button></span>`).join('')};
+const readCrew=()=>{SD().crew=crewIn().map(i=>i.value.trim()).filter(Boolean).join(', ');save();renderNotes()};
+$('crewBoxes').addEventListener('input',readCrew);
+$('crewBoxes').addEventListener('change',e=>{if(e.target.value.includes(','))renderCrew()});
+$('crewBoxes').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){e.preventDefault();$('crewAdd').click()}});
+$('crewBoxes').addEventListener('click',e=>{const b=e.target.closest('[data-crew-del]');if(!b)return;readyTab(VS);snap();b.parentNode.remove();readCrew();if(!crewIn().length)renderCrew()});
+$('crewAdd').onclick=()=>{readyTab(VS);let i=crewIn().find(x=>!x.value.trim());
+  if(!i){const c=$('crewBoxes').lastElementChild.cloneNode(true);i=c.querySelector('input');i.value='';$('crewBoxes').append(c)}i.focus()};
+/* Pick lists from the sign-in. A unit's own sign-in also fills in an empty Unit box. */
+const fillNames=l=>{const u=l.filter(p=>/^unit$/i.test(p.position)),o=a=>a.map(p=>`<option value="${esc(p.name)}">`).join('');
+  $('dlNames').innerHTML=o(l.filter(p=>!u.includes(p)));$('dlUnits').innerHTML=o(u);fillUnit()};
+const fillUnit=()=>{const B=window.BorealSignin,me=B&&B.user&&B.cachedNames({positions:['Unit']}).find(p=>p.name===B.user.name);
+  if(me&&!N(S).unit){N(S).unit=me.name;save();fillNotes();renderNotes()}};
 const dueSoon=d=>d&&(new Date(d+'T12:00')-new Date())/864e5<30;
 function renderJe(){$('jeList').innerHTML=N(S).jobEq.map((e,i)=>`<div class="je ${dueSoon(e.exp)?'due':''}" data-i="${i}">
   <label class="nm2">Item<input data-je="name" value="${esc(e.name)}"></label>
@@ -834,11 +862,18 @@ $('nPrint').onclick=()=>{buildPrint();const t=document.title;document.title=subj
 addEventListener('beforeprint',()=>{if(!$('pNotes').hidden&&!$('printView').innerHTML)buildPrint()});
 addEventListener('afterprint',()=>{$('printView').innerHTML=''});
 $('nPast').onclick=()=>{location.href='notes.html?from=board'};
+$('jPeople').onclick=async()=>{const b=$('jPeople');if(!window.XOSave||b.disabled)return;b.disabled=true;
+  const go=async()=>{xoPut();const id=S.jobId,no=await XOSave.start();return id===S.jobId?no:go()}; // the job gets a new id when this board came from another unit's PC
+  const no=await go();b.disabled=false;
+  if(no)toast(no==='unit'?'Sign in as the unit to add people here. Managers can add them on the XO Notes page.':'Adding people needs internet. Try again when it is back.',5000);
+  else location.href='notes.html?from=board&people='+encodeURIComponent(S.jobId)};
 $('nCopy').onclick=()=>copy(subject()+'\n\n'+notesText());
 $('nClear').onclick=async()=>{if(!await ask('Clear for next shift?','Resets this shift\'s stage and run counts and empties its checkboxes and operations notes. Crew, job info, the board and the other shift stay. A copy is kept in XO Notes.','Clear'))return;
   xoPut();const kept=xoFilled(xoRecord(VS));
   change(()=>{const d=SD();d.checks={};d.ops='';d.log=[];d.runs=0;delete d.pre;if(kept)d.part=(d.part||0)+1});fillNotes();toast(kept?'Notes cleared. A copy is in XO Notes.':'Notes cleared',3000)};
 fillNotes();
+if(window.BorealSignin)fillNames(BorealSignin.cachedNames());
+addEventListener('borealsignin',e=>{if(e.detail)BorealSignin.names().then(fillNames)});
 try{const t=localStorage.getItem(KEY+'.tab');if(t==='D'||t==='N'||t==='job')document.querySelector('[data-tab='+t+']').click()}catch(e){}
 
 render();

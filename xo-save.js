@@ -15,7 +15,7 @@ let busy = false, failed = false, notUnit = "", typing = false, onOther = null;
 
 const me = () => window.BorealSignin?.user?.email || "";
 const details = j => j ? JSON.stringify(j) : "";
-const jobNew = () => !!Q.job && Q.jobSent !== details(Q.job) && Q.known === Q.job.id; // a job with no notes yet isn't sent
+const jobNew = () => !!Q.job && Q.jobSent !== details(Q.job) && (Q.known === Q.job.id || Q.start === Q.job.id); // a job with no notes yet isn't sent, unless People was opened
 const mine = r => !r.who || r.who === me();
 const waiting = () => Object.keys(Q.q).length > 0 || Object.keys(Q.closed).length > 0 || jobNew();
 
@@ -35,6 +35,15 @@ function put(job, notes) {
 /** The crew pressed New job: the old one is finished once its last notes are in. */
 function close(job) { if (Q.known === job.id || Object.values(Q.q).some(r => r.job.id === job.id)) { Q.closed[job.id] = job; store() } }
 
+/** Puts the board's job online before any notes are written, so people can be added to it. "" when it's there, or why it isn't. */
+async function start() {
+  Q.start = Q.job.id; notUnit = "";
+  for (let i = 0; busy && i < 40; i++) await new Promise(r => setTimeout(r, 250));
+  Q.jobSent = ""; // always ask the server, so a board copied from another unit's PC is noticed
+  await flush();
+  return Q.known === Q.job.id && !jobNew() ? "" : notUnit ? "unit" : "offline";
+}
+
 async function flush() {
   if (busy || !waiting() || !me() || navigator.onLine === false || notUnit === me()) return paint();
   const sent = Object.entries(Q.q).filter(([, r]) => mine(r)).slice(0, SEND), jobs = {}, cur = Q.job;
@@ -42,7 +51,7 @@ async function flush() {
   for (const [, r] of sent) add(r.job).notes.push(r.n);
   const all = sent.length === Object.keys(Q.q).length, closed = all ? Object.values(Q.closed) : [];
   closed.forEach(j => { add(j).closed = true });
-  if (cur && (jobs[cur.id] || jobNew())) Object.assign(add(cur), {company: cur.company, pad: cur.pad, trailer: cur.trailer, now: cur.now, current: true, closed: false});
+  if (cur && (jobs[cur.id] || jobNew())) Object.assign(add(cur), {company: cur.company, pad: cur.pad, trailer: cur.trailer, now: cur.now, current: true, closed: false, start: Q.start === cur.id});
   if (!Object.keys(jobs).length) return paint();
   busy = true; paint();
   try {
@@ -53,7 +62,7 @@ async function flush() {
     for (const [k, r] of sent) if (Q.q[k]?.n.edited === r.n.edited) delete Q.q[k]; // changed again meanwhile: it goes next time
     closed.forEach(j => { delete Q.closed[j.id] });
     if (cur && j.other.includes(cur.id)) { Q.known = ""; onOther?.() } // this board came from another unit's PC: it needs its own job
-    else if (cur && jobs[cur.id]) { Q.known = cur.id; Q.jobSent = details(cur) }
+    else if (cur && jobs[cur.id]) { Q.known = cur.id; Q.jobSent = details(cur); if (jobs[cur.id].start) Q.start = "" }
     Q.unit = me(); Q.at = Date.now(); failed = false; store();
   } catch (e) { failed = true }
   busy = false; paint();
@@ -71,5 +80,5 @@ function paint() {
 addEventListener("online", flush); addEventListener("offline", paint);
 addEventListener("borealsignin", () => { notUnit = ""; flush() });
 setInterval(flush, RETRY);
-return {put, close, flush, paint, typing() { typing = true; paint() }, set onOther(f) { onOther = f }};
+return {put, close, start, flush, paint, typing() { typing = true; paint() }, set onOther(f) { onOther = f }};
 })();
