@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XO Notes</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Same colours and type as the board (index.html). Wide: Days and Nights side by side, past notes below. Narrow (phones, the
+   small corner window): one thing at a time, picked with the tabs. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f3,#14181c);--board:light-dark(#ffffff,#1d232a);--ink:light-dark(#16202a,#e8edf2);--mute:light-dark(#5b6873,#9aa6b1);
+--line:light-dark(#d5dbe0,#33404b);--blue:light-dark(#1554c4,#6ea0ff);--blueBg:light-dark(#e6eefc,#1d2c47);--onBlue:light-dark(#fff,#0b1530);
+--green:light-dark(#137a3a,#5fd38a);--red:light-dark(#c41f2e,#ff7a85);--amb:light-dark(#8a5a00,#ffd98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2{font-family:Kalam,"Comic Sans MS",cursive;font-weight:700;margin:0;line-height:1.1}h1{font-size:24px;color:var(--blue)}h2{font-size:22px}h3{margin:0;font-size:18px;line-height:1.2}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--board);border-radius:8px;min-height:44px;padding:0 14px}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:default}
+input,select{border:1px solid var(--line);background:var(--board);border-radius:8px;padding:0 10px;min-height:44px;width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);color:var(--onBlue);border-color:var(--blue);font-weight:700}
+header{position:sticky;top:0;z-index:5;background:var(--board);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
+header .in,main{max-width:1280px;margin:0 auto}header .in{display:flex;align-items:center;gap:12px}
+main{padding:16px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;margin:0}
+.hint{color:var(--mute);font-size:14px;margin:0}.err{color:var(--red);font-weight:700;margin:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.row h2{flex:1 1 240px}
+.jobs{display:flex;flex-wrap:wrap;gap:10px}.jobs button{flex:1 1 200px;text-align:left;border-width:2px;border-radius:10px;padding:10px 14px}
+.jobs b{font-size:19px}.jobs small{font-size:14px}.jobs [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onBlue)}
+.panel{background:var(--bg);border-radius:10px;padding:14px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end}
+.panel>div{flex:1 1 250px;align-self:flex-start}.panel label,.find label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}.panel label>*,.find label>*{color:var(--ink)}
+.p{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}.p span{flex:1}.p small{display:block;color:var(--mute);font-size:14px}.p .rm{color:var(--red)}.p .ad{color:var(--blue);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.shift{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;padding:10px 14px}.sh small{font-size:14px}
+.D{background:#ffd400;color:#16202a}.N{background:#1d3f8f;color:#fff}
+.body{padding:14px;display:flex;flex-direction:column;gap:14px}.body+.body{border-top:2px dashed var(--line)}
+.body ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}th{font-weight:400;font-size:14px;color:var(--mute);text-align:left;padding:0 6px 4px 0}td{border-top:1px solid var(--line);padding:6px 6px 6px 0;vertical-align:top}
+.r{text-align:right;padding-right:0;padding-left:6px}tfoot td{border-top:2px solid var(--ink);font-weight:700}
+.chip{display:inline-block;border-radius:5px;padding:0 8px;font-weight:700}
+.ck{display:flex;gap:8px;padding-top:4px}.ck b{flex:none;min-width:62px;color:var(--green)}.ck .no{color:var(--amb)}
+.find{display:grid;grid-template-columns:1fr 1.1fr 1.1fr 2.4fr auto;gap:12px;align-items:end}
+.past{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.li{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:9px 12px;margin-top:6px}.li[aria-pressed=true]{background:var(--blueBg);border-color:var(--blue)}
+.li small{display:block;color:var(--mute);font-size:14px}.li em{font-style:normal;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tag{flex:none;width:62px;text-align:center;font-size:14px;font-weight:700;border-radius:6px;padding:2px 0}
+.tabs{display:none}
+#closeOne{display:none}
+@media(max-width:820px){
+ header{padding-inline:12px}main{padding:12px;gap:12px}.card{padding:12px}
+ .tabs{display:flex;background:var(--board);border:1px solid var(--line);border-radius:10px;overflow:hidden}.tabs button{flex:1;border:0;border-bottom:4px solid transparent;border-radius:0;padding:0 6px;font-weight:700;color:var(--mute)}.tabs [aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+ .two,.past{grid-template-columns:minmax(0,1fr)}.find{grid-template-columns:1fr 1fr}.find .w{grid-column:1/-1}
+ main[data-v=a] #sB,main[data-v=b] #sA,main[data-v=a] #pastCard,main[data-v=b] #pastCard,main[data-v=past] #jobCard{display:none}
+ main[data-v=past].one #list,main[data-v=past].one .find,main[data-v=past].one #found{display:none}main[data-v=past]:not(.one) #one{display:none}#closeOne{display:block}
+ .jobs button{flex-basis:140px}
+}
+</style>
+</head>
+<body>
+<header><div class="in"><button type="button" id="back">‹ Apps</button><h1>XO Notes</h1></div></header>
+<main id="main" data-v="a">
+  <p class="card" id="msg">Loading the notes…</p>
+  <section id="runCard" hidden><h2 style="margin-bottom:10px">Running now</h2><div class="jobs" id="jobs"></div></section>
+  <div class="tabs" id="tabs" hidden></div>
+  <section class="card" id="jobCard" hidden>
+    <div class="row"><h2 id="jobT"></h2><button type="button" id="bP" aria-expanded="false">People</button><button type="button" class="primary" id="bD" aria-expanded="false">Download PDF</button></div>
+    <div class="panel" id="panP" hidden><div><b>Can see this job</b><div id="mem"></div><p class="hint" style="margin-top:10px">Managers and the unit see it without being added. Removing someone takes effect right away.</p></div>
+      <div><label for="who"><b>Add from Employees</b><input id="who" placeholder="Type a name" autocomplete="off"></label><div id="oth"></div></div><p class="err" id="pErr" role="alert" hidden></p></div>
+    <div class="panel" id="panD" hidden><div class="row" id="dlB" style="flex:0 1 auto;align-self:flex-end"></div><label for="d1">From<input type="date" id="d1"></label><label for="d2">To<input type="date" id="d2"></label><button type="button" class="primary" id="dlR">Download these dates</button><p class="hint" id="dMsg" role="status" style="flex-basis:100%" hidden></p></div>
+    <div class="two"><article class="shift" id="sA"></article><article class="shift" id="sB"></article></div>
+  </section>
+  <section class="card" id="pastCard" hidden>
+    <h2>Past notes</h2>
+    <div class="find"><label for="fU" id="fUl">Unit<select id="fU"></select></label><label for="fF">From<input type="date" id="fF"></label><label for="fT">To<input type="date" id="fT"></label><label for="fQ" class="w">Client, pad, crew or any word<input id="fQ" type="search" autocomplete="off"></label><button type="button" id="fX">Clear</button></div>
+    <div class="past"><div><p class="hint" id="found" role="status"></p><div id="list"></div></div><article class="shift" id="one" hidden></article></div>
+  </section>
+</main>
+<script>try{const t=localStorage.getItem("whiteboard.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+window.BOREAL_SIGNIN={signinPage:/-test\.borealpd\.com$/.test(location.hostname)?"https://test.borealpd.com/signin/":"https://borealpd.com/signin/",mount:"header .in",test:/-test\.borealpd\.com$/.test(location.hostname)}</script>
+<script src="boreal-signin.js"></script>
+<script src="xo-pdf.js"></script>
+<script>
+{
+/* Crew change notes that White Board saved by itself (xo-save.js), read from boreal-api (src/apps/xonotes.js), which decides
+   who sees which jobs. This page only shows notes; it changes nothing but the people on a job. */
+const API = "https://api.borealpd.com/xo", $ = id => document.getElementById(id), main = $("main");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fromBoard = new URLSearchParams(location.search).get("from") === "board";
+const SH = {D: "Days", N: "Nights"};
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const day = (d, y) => new Date(d + "T12:00").toLocaleDateString([], {weekday: "short", month: "short", day: "numeric", ...(y || d.slice(0, 4) !== ymd(new Date()).slice(0, 4) ? {year: "numeric"} : {})});
+const when = t => { const d = new Date(t), h = d.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); return ymd(d) === ymd(new Date()) ? h : d.toLocaleDateString([], {month: "short", day: "numeric"}) + ", " + h };
+const ttl = j => [j.unit, j.company, j.pad].filter(Boolean).join(", ");
+const text = (el, h) => { if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h } }; // unchanged parts aren't redrawn on refresh
+
+async function call(path, body) {
+  let r, j;
+  try { r = await fetch(API + path, {method: body ? "POST" : "GET", credentials: "include", cache: "no-store", ...(body ? {headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)} : {})}); j = await r.json() }
+  catch (e) { throw new Error("No answer from the server. Check your signal and try again.") }
+  if (!j.ok) throw new Error(j.error || "The server refused it");
+  return j;
+}
+
+/* ---------- one shift ---------- */
+const chip = w => { if (!w.color) return `<b>${esc(w.name)}</b>`; const n = parseInt(w.color.slice(1), 16), dark = (n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114 < 150000; return `<span class="chip" style="background:${esc(w.color)};color:${dark ? "#fff" : "#111"}">${esc(w.name)}</span>` };
+const num = v => v == null ? "" : v;
+function bodyOf(n, i) {
+  const checks = [...n.weekly, ...n.daily];
+  return `<div class="body">${i ? `<p class="hint">Earlier this shift, before it was cleared</p>` : ""}${n.crew ? `<div><span style="color:var(--mute)">Crew</span> <b>${esc(n.crew)}</b></div>` : ""}
+  ${n.wells.length ? `<table><thead><tr><th>Well</th><th>This shift</th><th class="r">Done</th><th class="r">Left</th></tr></thead><tbody>${n.wells.map(w => `<tr><td>${chip(w)}</td><td>${esc(w.stages) || "None"}</td><td class="r">${num(w.done)}</td><td class="r"><b>${num(w.left)}</b></td></tr>`).join("")}</tbody>
+  <tfoot><tr><td colspan="2">${n.count} stage${n.count === 1 ? "" : "s"} this shift</td><td colspan="2" class="r">${n.left == null ? "" : n.left + " left on the pad"}</td></tr></tfoot></table>` : ""}
+  <div><b>Operations</b>${n.ops.length ? `<ul>${n.ops.map(o => `<li>${esc(o)}</li>`).join("")}</ul>` : `<p class="hint">None written</p>`}</div>
+  ${checks.length ? `<div><b>Checks</b>${checks.map(c => `<div class="ck"><b class="${c.ok ? "" : "no"}">${c.ok ? "Done" : "Not yet"}</b><span>${esc(c.t)}</span></div>`).join("")}</div>` : ""}
+  ${n.eq.length ? `<details><summary>Packages and equipment</summary>${n.eq.map(e => `<div class="ck"><span>${esc([e.name, e.sn, e.exp && "expires " + day(e.exp, true)].filter(Boolean).join(", "))}</span></div>`).join("")}</details>` : ""}</div>`;
+}
+const headOf = (s, status, more = "") => `<div class="sh ${s.sh}"><h3>${SH[s.sh]}, ${esc(day(s.date))}</h3><small>${esc(status)}</small></div>${more}`;
+
+/* ---------- running jobs ---------- */
+let L = null, J = null, view = "a", people = null, seq = 0;
+/** The two shifts to show: the one that's on (even if nothing is written yet) and the one before it. */
+function slots(j) {
+  const by = {}; for (const n of j.latest) (by[n.date + n.sh] ||= {date: n.date, sh: n.sh, parts: []}).parts.unshift(n);
+  const all = Object.values(by).sort((a, b) => (b.date + b.sh).localeCompare(a.date + a.sh));
+  const a = j.now && (by[j.now.date + j.now.sh] || {...j.now, parts: []});
+  if (a) a.on = Date.now() - new Date(a.date + "T00:00").getTime() < (a.sh === "D" ? 24 : 36) * 36e5;
+  return a ? [a, all.find(s => s !== a)] : [all[0], all[1]];
+}
+const edited = s => Math.max(...s.parts.map(n => n.edited));
+const status = s => (s.on ? "On shift now" + (s.parts.length ? ", updated " : "") : s.parts.length ? "Last change " : "") + (s.parts.length ? when(edited(s)) : "");
+const shiftHtml = s => !s ? `<div class="body"><p class="hint">No earlier shift on this job yet.</p></div>` : headOf(s, status(s)) + (s.parts.map(bodyOf).join("") || `<div class="body"><p class="hint">Nothing written yet this shift.</p></div>`);
+const tabName = (s, i) => !s ? "Shift before" : s.on ? SH[s.sh] + " now" : i && s.sh === "N" && s.date === ymd(new Date(Date.now() - 864e5)) ? "Last night" : SH[s.sh] + " " + new Date(s.date + "T12:00").toLocaleDateString([], {month: "short", day: "numeric"});
+
+function paint() {
+  const none = !L.jobs.length;
+  $("msg").hidden = !none || L.units.length > 0;
+  $("msg").textContent = L.me.manager ? "No notes yet. They show up here once a unit starts using the new White Board." : L.me.unit ? "No notes yet. They show up here by themselves once something is written on the board's XO tabs." : "You aren't on any job yet. A manager or the unit can add you with the People button.";
+  J = L.jobs.find(j => j.id === J?.id) || L.jobs[0] || null;
+  $("runCard").hidden = L.jobs.length < 2;
+  text($("jobs"), L.jobs.map(j => `<button type="button" data-j="${esc(j.id)}" aria-pressed="${j === J}"><b>${esc(j.unit)}</b><br>${esc([j.company, j.pad].filter(Boolean).join(", ") || "No job info yet")}<br><small>Updated ${esc(when(j.updated))}</small></button>`).join(""));
+  $("jobCard").hidden = !J; $("pastCard").hidden = none && !L.units.length; $("tabs").hidden = !J;
+  if (!J) view = "past"; main.dataset.v = view;
+  if (!J) return;
+  const [a, b] = slots(J);
+  text($("tabs"), [["a", tabName(a, 0)], ["b", tabName(b, 1)], ["past", "Past notes"]].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === view}">${esc(t)}</button>`).join(""));
+  $("jobT").textContent = ttl(J); $("bP").hidden = !J.manage; $("bP").textContent = `People (${people?.job === J.id ? people.members.length : J.people || 0})`;
+  text($("sA"), shiftHtml(a)); text($("sB"), shiftHtml(b));
+  const have = [a, b].filter(s => s?.parts.length);
+  text($("dlB"), have.map((s, i) => `<button type="button" data-dl="${s === a ? 0 : 1}">${esc(SH[s.sh] + ", " + day(s.date))}</button>`).join("") + (have.length > 1 ? `<button type="button" data-dl="2">Both</button>` : ""));
+}
+const units = () => { const v = $("fU").value; $("fU").innerHTML = `<option value="">All units</option>` + L.units.slice().sort((a, b) => a.localeCompare(b, "en", {numeric: true})).map(u => `<option>${esc(u)}</option>`).join(""); $("fU").value = L.units.includes(v) ? v : ""; $("fUl").hidden = L.units.length < 2 };
+
+async function load(first) {
+  try { L = await call("/jobs"); units(); paint(); if (first) search() }
+  catch (e) { if (first) { $("msg").hidden = false; $("msg").innerHTML = `${esc(e.message)} <button type="button" id="again">Try again</button>`; $("again").onclick = () => load(true) } }
+}
+const panel = id => { for (const [p, b] of [["panP", "bP"], ["panD", "bD"]]) { const on = p === id && $(p).hidden; $(p).hidden = !on; $(b).setAttribute("aria-expanded", on) } };
+$("jobs").onclick = e => { const b = e.target.closest("[data-j]"); if (!b) return; J = L.jobs.find(j => j.id === b.dataset.j); people = null; panel(""); paint() };
+$("tabs").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; view = b.dataset.v; main.classList.remove("one"); paint(); if (view === "past") search() };
+
+/* ---------- people ---------- */
+const person = (p, on) => `<div class="p"><span>${esc(p.name)}<small>${esc(p.position)}</small></span><button type="button" class="${on ? "rm" : "ad"}" data-${on ? "rm" : "ad"}="${esc(p.id)}" aria-label="${on ? "Remove" : "Add"} ${esc(p.name)}">${on ? "Remove" : "Add"}</button></div>`;
+function paintPeople() {
+  const f = $("who").value.trim().toLowerCase(), hits = people.others.filter(p => p.name.toLowerCase().includes(f));
+  $("mem").innerHTML = people.members.map(p => person(p, true)).join("") || `<p class="hint" style="margin-top:6px">Nobody added yet.</p>`;
+  $("oth").innerHTML = hits.slice(0, 6).map(p => person(p, false)).join("") + (hits.length > 6 ? `<p class="hint" style="margin-top:6px">${hits.length - 6} more. Type a name to find them.</p>` : hits.length ? "" : `<p class="hint" style="margin-top:6px">No one by that name with App access.</p>`);
+  $("bP").textContent = `People (${people.members.length})`;
+}
+async function setPeople(ask) { const id = J.id; $("pErr").hidden = true; try { const p = await ask; if (J?.id === id) { people = {...p, job: id}; paintPeople() } } catch (e) { $("pErr").textContent = e.message; $("pErr").hidden = false } }
+$("bP").onclick = () => { panel("panP"); if (!$("panP").hidden) { $("who").value = ""; $("mem").innerHTML = `<p class="hint">Loading…</p>`; $("oth").innerHTML = ""; setPeople(call("/people?job=" + encodeURIComponent(J.id))) } };
+$("who").oninput = () => people && paintPeople();
+$("panP").onclick = e => { const b = e.target.closest("[data-rm],[data-ad]"); if (!b) return; b.disabled = true; setPeople(call("/people", {job: J.id, ...(b.dataset.rm ? {remove: b.dataset.rm} : {add: b.dataset.ad})})) };
+
+/* ---------- PDF ---------- */
+const forPdf = (s, j) => ({title: SH[s.sh] + ", " + day(s.date, true), unit: j.unit, company: j.company, pad: j.pad, trailer: j.trailer, parts: s.parts});
+async function download(list, j, dates) {
+  const bytes = await XOPdf.make(list), name = [j.unit, j.company, j.pad, "XO Notes", dates].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]+/g, "-") + ".pdf";
+  const url = URL.createObjectURL(new Blob([bytes], {type: "application/pdf"})), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60e3);
+}
+const said = t => { $("dMsg").textContent = t; $("dMsg").hidden = !t };
+$("bD").onclick = () => { panel("panD"); said(""); if (!$("d1").value) { $("d2").value = ymd(new Date()); $("d1").value = ymd(new Date(Date.now() - 6 * 864e5)) } };
+$("dlB").onclick = e => { const b = e.target.closest("[data-dl]"); if (!b) return; const s = slots(J), pick = b.dataset.dl === "2" ? [s[1], s[0]] : [s[+b.dataset.dl]]; download(pick.map(x => forPdf(x, J)), J, pick.map(x => SH[x.sh] + " " + x.date).join(" and ")) };
+$("dlR").onclick = async e => {
+  const a = $("d1").value, b = $("d2").value, j = J; if (!a || !b || a > b) return said("Check the dates.");
+  e.target.disabled = true; said("Making the PDF…");
+  try {
+    const r = await call("/past?" + new URLSearchParams({job: j.id, from: a, to: b})), by = {};
+    for (const n of r.notes) (by[n.date + n.sh] ||= {date: n.date, sh: n.sh, parts: []}).parts.push(n);
+    const list = Object.keys(by).sort().map(k => forPdf(by[k], j));
+    if (!list.length) said("No notes on those dates."); else { await download(list, j, a + " to " + b); said(r.more ? "That's a lot of shifts, so the PDF has only the newest ones. Pick a shorter range for the rest." : `${list.length} shift${list.length === 1 ? "" : "s"} downloaded.`) }
+  } catch (x) { said(x.message) }
+  e.target.disabled = false;
+};
+
+/* ---------- past notes ---------- */
+let P = [], more = false, open = null, timer = 0;
+const key = n => [n.job, n.date, n.sh, n.part].join("|");
+async function search(add) {
+  const mine = ++seq, q = {unit: $("fU").value, from: $("fF").value, to: $("fT").value, q: $("fQ").value.trim(), skip: add ? P.length : 0};
+  if (!add) $("found").textContent = "Looking…";
+  try {
+    const r = await call("/past?" + new URLSearchParams(q)); if (mine !== seq) return;
+    P = add ? P.concat(r.notes) : r.notes; more = r.more;
+    if (!P.some(n => key(n) === open)) open = P[0] ? key(P[0]) : null;
+    paintPast();
+  } catch (e) { if (mine === seq) $("found").textContent = e.message }
+}
+function paintPast() {
+  const q = $("fQ").value.trim().toLowerCase();
+  $("found").textContent = P.length ? `${P.length}${more ? "+" : ""} shift${P.length === 1 ? "" : "s"}, newest first` : "No notes match. Try a wider date range or another word.";
+  const line = n => (q && n.ops.find(o => o.toLowerCase().includes(q))) || n.ops[0] || `${n.count} stage${n.count === 1 ? "" : "s"}`;
+  $("list").innerHTML = P.map(n => `<button type="button" class="li" data-k="${esc(key(n))}" aria-pressed="${key(n) === open}"><span class="tag ${n.sh}">${SH[n.sh]}</span><span><b>${esc(day(n.date))}, ${esc(n.unit)}</b><small>${esc([n.company, n.pad].filter(Boolean).join(", "))}${n.current ? " (on shift now)" : ""}</small><em>${esc(line(n))}</em></span></button>`).join("") + (more ? `<button type="button" id="more" style="width:100%;margin-top:6px">Show more</button>` : "");
+  const n = P.find(x => key(x) === open); $("one").hidden = !n; if (!n) return main.classList.remove("one");
+  $("one").innerHTML = `<div class="row" style="padding:12px 14px"><button type="button" id="closeOne">‹ List</button><b style="flex:1 1 180px;font-size:18px">${esc(ttl(n))}</b><button type="button" id="dlOne">Download PDF</button></div>` + headOf(n, "Last change " + when(n.edited)) + bodyOf(n, 0);
+}
+$("list").onclick = e => { if (e.target.closest("#more")) return search(true); const b = e.target.closest("[data-k]"); if (!b) return; open = b.dataset.k; const y = scrollY; paintPast(); main.classList.add("one"); if (matchMedia("(max-width:820px)").matches) scrollTo(0, 0); else { scrollTo(0, y); $("list").querySelector("[aria-pressed=true]")?.focus({preventScroll: true}) } };
+$("one").onclick = e => { if (e.target.closest("#closeOne")) main.classList.remove("one"); if (e.target.closest("#dlOne")) { const n = P.find(x => key(x) === open); download([forPdf({...n, parts: [n]}, n)], n, SH[n.sh] + " " + n.date) } };
+const later = () => { main.classList.remove("one"); clearTimeout(timer); timer = setTimeout(search, 350) };
+for (const id of ["fU", "fF", "fT", "fQ"]) $(id).addEventListener("input", later);
+$("fX").onclick = () => { for (const id of ["fU", "fF", "fT", "fQ"]) $(id).value = ""; later() };
+
+/* ---------- start ---------- */
+$("back").textContent = fromBoard ? "‹ Board" : "‹ Apps"; $("back").onclick = () => { location.href = fromBoard ? "./" : "https://borealpd.com/" };
+let begun = false;
+addEventListener("borealsignin", e => { if (e.detail && !begun) { begun = true; load(true) } });
+if (navigator.onLine === false) $("msg").textContent = "You need signal to see the notes. Open this page again when you have signal.";
+addEventListener("online", () => { if (!L) BorealSignin.check(true) });
+const again = () => { if (L && !document.hidden && navigator.onLine !== false) load() };
+setInterval(again, 60e3); document.addEventListener("visibilitychange", again);
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
