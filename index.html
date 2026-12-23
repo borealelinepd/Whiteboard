@@ -281,6 +281,7 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
   <section class="card" aria-labelledby="h-wells">
     <div class="head">
       <h2 id="h-wells">Wells</h2><span class="lbl" title="Adding a stage already adds +1 run on checked equipment in the run counter above. You don't need to also press +1 run for it.">ⓘ Stage = +1 run already</span><span class="sp"></span>
+      <button class="mini" id="newdayW" title="Clear today's stages from every well, ready for the next ticket day">New day</button>
       <span class="lbl">Number of wells</span>
       <div class="step"><button id="wDown" aria-label="Fewer wells">−</button><b id="wCount">0</b><button id="wUp" aria-label="More wells">+</button></div>
     </div>
@@ -615,7 +616,7 @@ $('sDel').onclick=()=>{const[wi,si]=cur;change(()=>{const[x]=S.wells[wi].stages.
   $('dlgStage').close();toast('Stage deleted')};
 
 /* day */
-$('newday').onclick=async()=>{const tot=S.wells.reduce((a,w)=>a+cnt(w.stages),0);
+$('newday').onclick=$('newdayW').onclick=async()=>{const tot=S.wells.reduce((a,w)=>a+cnt(w.stages),0);
   if(!await ask('Start a new day?','Clears today\'s '+tot+' stage(s) from every well. Wells, zeros and equipment run counts stay, and the Days XO / Nights XO counts stay until that shift comes on again. Today is saved under More → Past days.','Clear stages'))return;
   change(()=>{S.history.unshift({date:today(),wells:S.wells.map(w=>({name:w.name,stages:w.stages.map(s=>s.num+(s.note?' ('+s.note+')':''))}))});S.history=S.history.slice(0,60);
     S.wells.forEach(w=>{w.last=done(w);w.stages=[]})});toast('Stages cleared')};
