@@ -93,6 +93,7 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .x{border:0;background:none;color:var(--mute);min-height:32px;width:32px;padding:0}
 .x:hover{color:var(--red)}
 .xost{font-size:13px;font-weight:700;border-radius:6px;padding:3px 9px;color:var(--mute);background:var(--bg)}.xost.ok{color:light-dark(#0f6631,#8fe3ae);background:var(--greenBg)}.xost.w{color:light-dark(#6b4700,#ffd98a);background:light-dark(#fff3d1,#3a2f10)}
+.ndbtn{min-height:38px;padding:0 16px}.ndnote{color:var(--mute);font-size:13px;line-height:1.25;flex:0 1 auto;max-width:290px}
 .hint{color:var(--mute);font-size:13px;margin:6px 0 0}
 .step{display:flex;align-items:center;gap:4px}
 .step b{min-width:2.5ch;text-align:center;font-size:20px}
@@ -275,8 +276,9 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
 
   <section class="card" aria-labelledby="h-wells">
     <div class="head">
-      <h2 id="h-wells">Wells</h2><span class="sp"></span>
-      <button class="mini" id="newday" title="Clear today's stages from every well, ready for the next ticket day">New day</button>
+      <h2 id="h-wells">Wells</h2>
+      <button class="primary ndbtn" id="newday" title="Clear today's stages from every well, ready for the next ticket day">New day</button>
+      <span class="ndnote">Press at the start of a new ticket day. Clears today's stages; run counts stay.</span><span class="sp"></span>
       <span class="lbl">Number of wells</span>
       <div class="step"><button id="wDown" aria-label="Fewer wells">−</button><b id="wCount">0</b><button id="wUp" aria-label="More wells">+</button></div>
     </div>
@@ -612,7 +614,7 @@ $('sDel').onclick=()=>{const[wi,si]=cur;change(()=>{const[x]=S.wells[wi].stages.
 
 /* day */
 $('newday').onclick=async()=>{const tot=S.wells.reduce((a,w)=>a+cnt(w.stages),0);
-  if(!await ask('Start a new day?','Clears today\'s '+tot+' stage(s) from every well. Wells, zeros and equipment run counts stay, and the Days XO / Nights XO counts stay until that shift comes on again. Today is saved under More → Past days.','Clear stages'))return;
+  if(!await ask('Are you sure you want to start a new day?','This clears today\'s '+tot+' stage(s) from every well. Wells, zeros and equipment run counts stay, and the Days XO / Nights XO counts stay until that shift comes on again. Today is saved under More → Past days.','Yes, start new day'))return;
   change(()=>{S.history.unshift({date:today(),wells:S.wells.map(w=>({name:w.name,stages:w.stages.map(s=>s.num+(s.note?' ('+s.note+')':''))}))});S.history=S.history.slice(0,60);
     S.wells.forEach(w=>{w.last=done(w);w.stages=[]})});toast('Stages cleared')};
 $('newjob').onclick=()=>{$('dlgMore').close();$('jKeepCounts').checked=false;$('dlgJob').showModal()};
