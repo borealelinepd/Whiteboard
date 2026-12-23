@@ -60,8 +60,6 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 .thseg button{border:0;border-radius:0;min-height:36px;padding:0 12px}.thseg button[aria-pressed=true]{background:var(--blue);color:var(--onBlue);font-weight:700}
 .mini{min-height:32px;font-size:13px;padding:0 10px}
 .runcard{padding:10px 14px}.runcard .head{margin-bottom:6px}
-.runbtn{background:var(--blue);color:var(--onBlue);border-color:var(--blue);font-weight:700;font-size:17px;min-height:42px;padding:0 18px}
-.runbtn.minus{background:var(--board);color:var(--blue);font-size:15px;min-height:42px}
 .eq{display:grid;grid-template-columns:22px minmax(0,150px) minmax(0,120px) minmax(0,260px) auto 1fr;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line)}
 .eq input:not([type=checkbox]){padding:4px 8px;font-size:15px;min-height:32px}
 .eq .nt{font-size:14px;font-family:inherit;resize:none;overflow:hidden;display:block;min-height:32px;line-height:1.3}
@@ -81,10 +79,9 @@ main{padding:12px max(3vw,12px) 40px;display:grid;gap:14px;max-width:1500px;marg
 /* on the string: name + S/N + counter only */
 .eq:not(.off){grid-template-columns:22px minmax(0,150px) minmax(0,120px) auto 1fr}
 @media(max-width:600px){.eq{grid-template-columns:22px minmax(70px,1fr) minmax(0,80px) minmax(0,1fr) auto 0}.eq:not(.off){grid-template-columns:22px minmax(70px,1fr) minmax(0,90px) auto 0}
-.runcard h2{font-size:20px}.runcard .head{gap:6px}.runcard .runbtn{padding:0 10px;font-size:15px}.runcard .mini{padding:0 8px}}
+.runcard h2{font-size:20px}.runcard .head{gap:6px}.runcard .mini{padding:0 8px}}
 .eq:not(.off) .cnt{grid-column:4}
 .runcard .eq{padding:2px 0}.runcard .eq input:not([type=checkbox]){min-height:30px;padding:3px 8px}.runcard .cnt button{min-height:30px;width:32px}.runcard .eq .x{min-height:30px}
-.runcard .runbtn{min-height:38px}
 /* empty S/N and notes stay hidden until the row is hovered or clicked into */
 .eq .ser:placeholder-shown,.eq .nt:placeholder-shown{opacity:0;transition:opacity .15s}
 .eq:hover .ser,.eq:hover .nt,.eq:focus-within .ser,.eq:focus-within .nt{opacity:1}
@@ -269,17 +266,16 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
 <main id="pBoard">
   <section class="card runcard" aria-labelledby="h-runs">
     <div class="head">
-      <h2 id="h-runs" title="Checked items are on the string and get counted by +1 run. Unchecked items fold into Not on the string and keep their counts. Adding a stage also counts +1 run; deleting that stage undoes it.">Run counter</h2>
+      <h2 id="h-runs" title="Checked items are on the string and get +1 run for every stage added. Unchecked items fold into Not on the string and keep their counts.">Run counter</h2>
       <button class="mini" id="addEq" title="Add equipment">+ Add</button><button class="mini" id="techBtn" title="Email run counter to Tech">Email Tech</button><button class="mini" id="lineBtn" title="Fill out a line record for this unit (opens Line Records)">Line record</button>
-      <button class="runbtn minus" id="runDown" title="Take one run off every checked item">−1 run</button>
-      <button class="runbtn" id="runUp" title="Add one run to every checked item">+1 run</button>
+      <span class="lbl" title="Adding a stage puts +1 run on every checked item. Deleting that stage takes the run back off. Use the − and + beside an item only to correct its count.">ⓘ +/− stage = +/− run in the counter</span>
     </div>
     <div id="eqList"></div>
   </section>
 
   <section class="card" aria-labelledby="h-wells">
     <div class="head">
-      <h2 id="h-wells">Wells</h2><span class="lbl" title="Adding a stage already adds +1 run on checked equipment in the run counter above. You don't need to also press +1 run for it.">ⓘ Stage = +1 run already</span><span class="sp"></span>
+      <h2 id="h-wells">Wells</h2><span class="sp"></span>
       <button class="mini" id="newday" title="Clear today's stages from every well, ready for the next ticket day">New day</button>
       <span class="lbl">Number of wells</span>
       <div class="step"><button id="wDown" aria-label="Fewer wells">−</button><b id="wCount">0</b><button id="wUp" aria-label="More wells">+</button></div>
@@ -519,7 +515,7 @@ const nextNum=w=>String(done(w)+1);
 function render(){
   $('date').innerHTML=dateHtml();
   const eqRow=e=>`<div class="eq ${e.on?'':'off'}" data-id="${e.id}">
-    <input type="checkbox" data-a="on" ${e.on?'checked':''} aria-label="Count ${esc(e.name)} on +1 run">
+    <input type="checkbox" data-a="on" ${e.on?'checked':''} aria-label="${esc(e.name)} is on the string">
     <input data-a="name" value="${esc(e.name)}" aria-label="Equipment name" ${e.ser?'':'class="wide"'}>
     ${e.ser?`<input class="ser" data-a="serial" value="${esc(e.serial)}" placeholder="S/N" aria-label="Serial number">${e.on?'':`<textarea class="nt" data-a="note" rows="1" placeholder="Additional notes" aria-label="Additional notes for ${esc(e.name)}">${esc(e.note||'')}</textarea>`}`:''}
     <div class="cnt"><button data-a="dn" aria-label="One less">−</button><b class="${lifeCls(e)}" title="${lifeTip(e)}">${e.count}</b><button data-a="up" aria-label="One more">+</button>${isRebuild(e)?`<button class="rs" data-a="reset" title="Reset to 0 after a redo" aria-label="Reset ${esc(e.name)}">↺</button>`:'<span class="rs-ph"></span>'}<button class="x" data-a="del" title="Remove" aria-label="Remove ${esc(e.name)}">✕</button></div></div>`;
@@ -556,8 +552,6 @@ $('eqList').addEventListener('change',ev=>{const t=ev.target,a=t.dataset.a;const
   if(a==='on')change(()=>e.on=t.checked);
   if(a==='name'||a==='serial'||a==='note')change(()=>e[a]=t.value.trim());});
 $('eqList').addEventListener('toggle',ev=>{if(ev.target.classList.contains('offeq'))eqOpen=ev.target.open},true);
-$('runUp').onclick=()=>{const on=S.equipment.filter(e=>e.on);if(!on.length)return toast('Nothing checked to count');change(()=>{on.forEach(e=>e.count++);shD(S.shift).runs++});toast('+1 run on '+on.length+' item'+(on.length>1?'s':''))};
-$('runDown').onclick=()=>{const on=S.equipment.filter(e=>e.on&&e.count>0);if(!on.length)return;change(()=>{on.forEach(e=>e.count--);if(shD(S.shift).runs>0)shD(S.shift).runs--});toast('−1 run')};
 const techSubj=()=>[N(S).unit,N(S).company,N(S).pad].map(x=>(x||'').trim()).filter(Boolean).concat('Tool runs').join(' ');
 const techBody=()=>{const items=S.equipment;const n=N(S);
   return ['Tool runs - '+today(),[n.unit&&'Unit: '+n.unit,n.company&&'Company: '+n.company,n.pad&&'Pad: '+n.pad].filter(Boolean).join(' | '),'',
@@ -577,9 +571,12 @@ $('aeOther').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault
 $('aeClose').onclick=()=>$('dlgAddEq').close();
 
 /* wells */
+// Takes back the run a stage counted when it was added. Call before its log entry is removed.
+const undoStageRun=s=>{if(!s.autoEq||!s.autoEq.length)return;const[k]=logEntry(s.id);
+  s.autoEq.forEach(id=>{const eq=S.equipment.find(q=>q.id===id);if(eq&&eq.count>0)eq.count--});const rk=k||s.shift;if(rk&&shD(rk).runs>0)shD(rk).runs--};
 $('wUp').onclick=()=>change(()=>S.wells.push({id:uid(),name:'Well '+(S.wells.length+1),zero:'',last:0,stages:[]}));
 $('wDown').onclick=async()=>{const w=S.wells[S.wells.length-1];if(!w)return;
-  if(cnt(w.stages)&&!await ask('Remove '+w.name+'?','It has '+cnt(w.stages)+' stage(s) today.','Remove'))return;change(()=>S.wells.pop())};
+  if(cnt(w.stages)&&!await ask('Remove '+w.name+'?','It has '+cnt(w.stages)+' stage(s) today. Their runs come off the run counter too.','Remove'))return;change(()=>{w.stages.forEach(undoStageRun);S.wells.pop()})};
 $('grid').addEventListener('change',ev=>{const t=ev.target,w=S.wells[t.closest('.well').dataset.w];
   if(t.dataset.a==='wname')change(()=>w.name=t.value.trim()||w.name);
   if(t.dataset.a==='zero')change(()=>w.zero=t.value.trim());});
@@ -610,8 +607,7 @@ $('fStage').onsubmit=ev=>{ev.preventDefault();const[wi,si]=cur;const s=S.wells[w
     if(moved)moveStageShift(s,S.wells[wi].id,pickSh);});
   $('dlgStage').close();if(moved)toast('Stage '+s.num+' moved to '+SH[pickSh])};
 $('sCancel').onclick=()=>$('dlgStage').close();
-$('sDel').onclick=()=>{const[wi,si]=cur;change(()=>{const[x]=S.wells[wi].stages.splice(si,1);const[k,e]=logEntry(x.id);if(e)shD(k).log=shD(k).log.filter(y=>y!==e);
-    if(x.autoEq&&x.autoEq.length){x.autoEq.forEach(id=>{const eq=S.equipment.find(q=>q.id===id);if(eq&&eq.count>0)eq.count--});const rk=k||x.shift;if(rk&&shD(rk).runs>0)shD(rk).runs--}});
+$('sDel').onclick=()=>{const[wi,si]=cur;change(()=>{const[x]=S.wells[wi].stages.splice(si,1);undoStageRun(x);const[k,e]=logEntry(x.id);if(e)shD(k).log=shD(k).log.filter(y=>y!==e)});
   $('dlgStage').close();toast('Stage deleted')};
 
 /* day */
