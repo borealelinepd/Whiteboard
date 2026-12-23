@@ -271,7 +271,7 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
   <section class="card runcard" aria-labelledby="h-runs">
     <div class="head">
       <h2 id="h-runs" title="Checked items are on the string and get counted by +1 run. Unchecked items fold into Not on the string and keep their counts. Adding a stage also counts +1 run; deleting that stage undoes it.">Run counter</h2>
-      <button class="mini" id="addEq" title="Add equipment">+ Add</button><button class="mini" id="techBtn" title="Email run counter to Tech">Email Tech</button>
+      <button class="mini" id="addEq" title="Add equipment">+ Add</button><button class="mini" id="techBtn" title="Email run counter to Tech">Email Tech</button><button class="mini" id="lineBtn" title="Fill out a line record for this unit (opens Line Records)">Line record</button>
       <button class="runbtn minus" id="runDown" title="Take one run off every checked item">−1 run</button>
       <button class="runbtn" id="runUp" title="Add one run to every checked item">+1 run</button>
     </div>
@@ -564,6 +564,8 @@ const techBody=()=>{const items=S.equipment;const n=N(S);
    ...items.map(e=>e.name+(e.serial?' (S/N '+e.serial+')':'')+': '+e.count+' run'+(e.count===1?'':'s')+(e.note?' - '+e.note:''))].filter((l,i)=>l!==''||i===2).join('\n')};
 const techRender=()=>{$('tPrev').textContent='Subject: '+techSubj()+'\n\n'+techBody();
   $('tMail').href='mailto:'+toList(S.techTo)+'?subject='+encodeURIComponent(techSubj())+'&body='+encodeURIComponent(techBody())};
+// Line Records app, with this job's unit and company filled in. Opens beside the board.
+$('lineBtn').onclick=()=>{const q=new URLSearchParams();for(const k of ['unit','company']){const v=(N(S)[k]||'').trim();if(v)q.set(k,v)}const s=q.toString();window.open('https://lines.borealpd.com/'+(s?'?'+s:''),'_blank','noopener')};
 $('techBtn').onclick=()=>{if(!S.equipment.length)return toast('Nothing in the run counter');$('tTo').value=S.techTo||'';techRender();$('dlgTech').showModal()};
 $('tTo').addEventListener('input',()=>{S.techTo=$('tTo').value;save();techRender()});
 $('tClose').onclick=()=>$('dlgTech').close();
