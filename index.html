@@ -257,7 +257,6 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
     <input type="time" id="shiftTime" title="Time of day the shift changes (and 12 hours later)" style="max-width:92px">
     <div class="tools">
       <button id="installBtn" class="inst" hidden title="Install White Board on this PC">⬇<span class="lg"> Install</span></button>
-      <button id="newday">New day</button>
       <button id="more" title="More" aria-label="More">⋯<span class="lg"> More</span></button>
     </div>
   </div>
@@ -277,6 +276,7 @@ sessionStorage.setItem("whiteboard.moved","1")}catch(e){}})();
   <section class="card" aria-labelledby="h-wells">
     <div class="head">
       <h2 id="h-wells">Wells</h2><span class="sp"></span>
+      <button class="mini" id="newday" title="Clear today's stages from every well, ready for the next ticket day">New day</button>
       <span class="lbl">Number of wells</span>
       <div class="step"><button id="wDown" aria-label="Fewer wells">−</button><b id="wCount">0</b><button id="wUp" aria-label="More wells">+</button></div>
     </div>
