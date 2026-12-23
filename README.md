@@ -1,12 +1,10 @@
-# White Board
+# White Board (old address, closed)
 
-Run counter, per-well stage count and Days/Nights XO notes for the wireline crew.
+White Board moved to **https://whiteboard.borealpd.com/** (Dec 23 2026). The app's code is on the `cloudflare` branch.
 
-Live app: https://borealelinepd.github.io/whiteboard/
+This `main` branch is what GitHub Pages serves at https://borealelinepd.github.io/whiteboard/. It only shows a
+"White Board has moved" page (`index.html`, same page at `help.html`).
 
-- Install on a PC: open the link in Microsoft Edge, then ... menu > Apps > Install White Board.
-- Works without internet after the first open. Updates load the next time it's opened with a connection.
-- Help: https://borealelinepd.github.io/whiteboard/help.html (also under More > Help in the app).
-- Crew data is saved on each PC only. Nothing typed into the app is stored in this repo.
-
-To update: upload the new `index.html` here (Add file > Upload files > Commit changes).
+- `sw.js` clears the offline copy of the old app from PCs that installed it. Leave it in place.
+- Boards saved in a PC's browser at the old address are not deleted.
+- The last working version of the old app is commit `bc54a45`.

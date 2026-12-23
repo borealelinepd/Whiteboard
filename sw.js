@@ -1,12 +1,12 @@
-// White Board offline support.
-// Always tries the internet first so updates show up right away,
-// and falls back to the saved copy when there's no signal.
-const CACHE='whiteboard-v22';
-const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','logo.jpg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{if(r.ok&&(r.type==='basic'||r.type==='cors')){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r})
-    .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))));
-});
+// White Board moved to https://whiteboard.borealpd.com/. This replaces the old offline worker on PCs that
+// installed the app: it deletes White Board's saved copy, reloads any open window onto the moved page, and
+// removes itself. Keep this file here, or installed copies could go on opening the old board offline.
+// Other apps share this address, so only caches named whiteboard-* are deleted.
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  for(const k of await caches.keys())if(k.startsWith('whiteboard-'))await caches.delete(k);
+  await self.clients.claim();
+  const open=await self.clients.matchAll({type:'window'});
+  await self.registration.unregister();
+  for(const c of open)c.navigate(c.url).catch(()=>{});
+})())});
