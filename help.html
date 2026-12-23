@@ -74,7 +74,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   <h2>The Days / Nights switch</h2>
   <figure class="small"><img src="help/shift-switch.png" alt="Days and Nights switch with Days selected in yellow"></figure>
   <p>This is the most important button in the app. It tells White Board <b>which crew is working right now</b>. Yellow <span class="key days">☀ Days</span> means day shift; blue <span class="key nights">☾ Nights</span> means night shift.</p>
-  <p>Every stage you add and every <span class="key">+1 run</span> you press is tagged with the shift that's selected. That's how the Days XO and Nights XO tabs know which stages and runs belong to which crew.</p>
+  <p>Every stage you add, and the run it counts, is tagged with the shift that's selected. That's how the Days XO and Nights XO tabs know which stages and runs belong to which crew.</p>
   <p><b>Auto or Manual</b>, beside the Days/Nights switch in the top bar: in <b>Auto</b> (the normal setting), White Board switches Days/Nights by itself at 6:30 AM and 6:30 PM, and the Days/Nights buttons are locked since the time does the switching. Different crew change time? Pick it in the time box beside the switch; the other changeover is set 12 hours later. In <b>Manual</b>, nothing changes by itself — you press the button yourself at crew change, same as before.</p>
   <div class="warn"><b>Crew change not at the set time?</b> Switch to <b>Manual</b> beside the Days/Nights switch and press the button by hand. In Manual, if nights forgets to switch, their stages get counted on the Days XO notes. Each stage shows a small <b>D</b> or <b>N</b> tag so you can check.</div>
   <figure><img src="help/header-nights.png" alt="Top bar with Nights selected in blue"><figcaption>Nights selected: the switch turns blue.</figcaption></figure>
@@ -114,8 +114,8 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   <h3>Run counter</h3>
   <figure><img src="help/run-counter.png" alt="Run counter with Cable Head, Pack Off and BRT"></figure>
   <ul>
-    <li><b>Ticked</b> items are on the string. <span class="key">+1 run</span> adds one run to every ticked item. <span class="key">−1 run</span> takes one off, for a mistake.</li>
-    <li>The <span class="key">−</span> <span class="key">+</span> beside an item change just that item.</li>
+    <li><b>Ticked</b> items are on the string. <b>Runs count by themselves:</b> adding a stage puts +1 run on every ticked item, and deleting that stage takes it back off.</li>
+    <li>The <span class="key">−</span> <span class="key">+</span> beside an item change just that item. Use them only to correct a count, or for a run with no stage.</li>
     <li><b>Cable Head and Pack Off</b>: the count turns <b style="background:#ffd400;color:#111;padding:0 4px;border-radius:4px">yellow at 40</b> runs and <b style="background:#d32f2f;color:#fff;padding:0 4px;border-radius:4px">red at 50</b>, when they're due to be redone. After a redo, press <span class="key">↺</span> beside the count to reset it to 0.</li>
     <li><b>Untick</b> an item to take it off the string. It moves into <b>Not on the string</b> and keeps its count. Click that line to open it and tick the item back on.</li>
     <li><span class="key">+ Add</span> opens a small window with quick buttons for <b>BRT</b>, <b>Swivel</b> and <b>CCL</b>, plus an <b>Other</b> box for anything else (a second BRT, a different tool). Each one except Cable Head and Pack Off gets an <b>S/N</b> box beside the name. <b>Additional notes</b> only show for items in <b>Not on the string</b>, and the box grows as you type. Empty boxes stay hidden; point at the row (or click into it) to show them. <b>✕</b> removes an item.</li>
@@ -127,9 +127,8 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 
   <h3>Wells</h3>
   <figure><img src="help/wells.png" alt="Four coloured well columns with stages"></figure>
-  <p>The ⓘ note beside the heading is a reminder: adding a stage already adds +1 run on whatever's ticked in the run counter above, so there's no need to also press +1 run for it.</p>
   <ul>
-    <li><b>Number of wells</b> <span class="key">−</span> <span class="key">+</span> sets how many columns there are. Removing a well asks first if it has stages.</li>
+    <li><b>Number of wells</b> <span class="key">−</span> <span class="key">+</span> sets how many columns there are. Removing a well asks first if it has stages, and takes their runs off the run counter.</li>
     <li>Click the <b>well name</b> at the top of a column to change the name or pick the <b>well colour</b> (same colours as the Boreal Notes workbook). The colour shows on the XO notes too.</li>
     <li>Type the <b>Zero @</b> under the name.</li>
     <li><span class="key">+ 19</span> adds the next stage number (19 here). Numbers carry on from the last stage, even after New day. Adding a stage also counts <b>+1 run</b> on whatever's ticked in the run counter; deleting that stage undoes it.</li>
@@ -219,7 +218,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
   </ol>
   <h3>During the shift</h3>
   <ul>
-    <li>Press <span class="key">+1 run</span> each run, and <span class="key">+ Stage</span> on the well each stage.</li>
+    <li>Press the green <span class="key">+</span> stage button on the well for each stage. The run counter goes up by itself.</li>
     <li>Tap a stage to flag anything unusual with a colour or note.</li>
   </ul>
   <h3>New ticket day (usually midnight)</h3>
